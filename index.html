@@ -129,24 +129,6 @@
 </head>
 <body class="min-h-screen flex flex-col items-center justify-center p-4 md:p-8 transition-all duration-300">
 
-  <!-- 顶部轻量化控制栏（飞书汇报辅助工具，一键隐藏便于截图） -->
-  <div class="control-bar w-full max-w-[1380px] flex flex-wrap items-center justify-between gap-3 mb-4 px-2 transition-opacity duration-300">
-    <div class="flex items-center gap-2 text-xs text-[#6E6E73]">
-      <span class="inline-block w-2 h-2 rounded-full bg-[#0066CC]"></span>
-      <span>飞书文档汇报视图 · 悬停闭环节点可查看路径高亮</span>
-    </div>
-    <div class="flex items-center gap-2">
-      <button id="toggleAutoPlayBtn" onclick="toggleCycleDemo()" class="px-3.5 py-1.5 rounded-full text-xs font-medium bg-white text-[#1D1D1F] border border-black/10 hover:bg-black/5 transition flex items-center gap-1.5 shadow-sm">
-        <span id="playDot" class="w-1.5 h-1.5 rounded-full bg-[#10B981]"></span>
-        <span id="playText">自动推演：开</span>
-      </button>
-      <button id="cleanModeBtn" onclick="toggleCleanMode()" class="px-3.5 py-1.5 rounded-full text-xs font-medium bg-[#1D1D1F] text-white hover:bg-[#333336] transition flex items-center gap-1.5 shadow-sm">
-        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"></path></svg>
-        <span>纯净截图模式 (按 ESC 退出)</span>
-      </button>
-    </div>
-  </div>
-
   <!-- 16:9 汇报主画布容器 -->
   <main id="presentationCanvas" class="canvas-wrapper w-full max-w-[1380px] bg-[#F5F5F7] rounded-[32px] p-6 sm:p-8 lg:p-10 border border-black/[0.05] shadow-[0_20px_60px_-15px_rgba(0,0,0,0.05)] relative">
 
