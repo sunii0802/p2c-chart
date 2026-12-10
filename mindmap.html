@@ -94,26 +94,27 @@
 </head>
 <body class="min-h-screen flex items-center justify-center bg-[#F8FAFC] py-3">
 
-  <main class="pure-slide-16x9 px-6 py-3.5">
+  <main class="pure-slide-16x9 px-6 py-3">
 
     <!-- 1. 顶部标题区 -->
-    <header class="shrink-0 mb-2.5 flex items-end justify-between gap-4">
+    <header class="shrink-0 mb-2 flex items-end justify-between gap-4">
       <div>
-        <div class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-white border border-[#E2E8F0] text-[9px] font-medium text-[#0066CC] mb-1">
+        <div class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-white border border-[#E2E8F0] text-[9px] font-medium text-[#0066CC] mb-0.5">
           <span class="w-1.5 h-1.5 rounded-full bg-[#0066CC]"></span>
           <span>PRD TO CODE · 质量保障全景脑图</span>
         </div>
-        <h1 class="text-lg lg:text-[20px] font-bold tracking-tight text-[#111827] leading-snug">
+        <h1 class="text-lg lg:text-[19px] font-bold tracking-tight text-[#111827] leading-snug">
           全流程双卡点治理：<span class="text-[#0066CC]">AI 验收</span> × <span class="text-[#059669]">UI 质检</span> 嵌入节点
         </h1>
       </div>
       <div class="text-right shrink-0 hidden sm:block">
-        <span class="text-[9.5px] text-[#4B5563]">悬停阶段节点可联动高亮对应分支</span>
+        <span class="text-[9.5px] text-[#4B5563]">悬停阶段节点可联动高亮对应卡点</span>
       </div>
     </header>
 
-    <!-- 2. 主干流程时间轴（需求 → 设计 → 研发 → 测试 → 发布） -->
+    <!-- 2. 主干流程时间轴（宽阶段卡片 + 紧凑流向箭头） -->
     <section class="bento-card p-2.5 shrink-0">
+      <!-- 左右半区标签栏 -->
       <div class="flex items-center gap-2 mb-1.5 text-[9px] font-semibold">
         <div class="flex-[3] flex items-center justify-between px-2.5 py-0.5 rounded bg-[#EFF6FF] text-[#0066CC] border border-[#DBEAFE]">
           <span>左半区 · 能做（P2C 生产流）</span>
@@ -125,9 +126,10 @@
         </div>
       </div>
 
+      <!-- 五阶段宽卡片 + 窄通道箭头 -->
       <div class="flex items-stretch gap-1">
         <!-- ① 需求 -->
-        <div data-target="branch-capability" onmouseenter="focusGate('branch-capability')" onmouseleave="clearGate()" class="stage-node flex-1 min-w-0 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-2.5 py-2 flex flex-col justify-between">
+        <div data-target="gate-pre" onmouseenter="focusGate('gate-pre')" onmouseleave="clearGate()" class="stage-node flex-1 min-w-0 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-2.5 py-2 flex flex-col justify-between">
           <div class="flex items-center justify-between gap-1 mb-1">
             <span class="text-[9px] font-bold text-[#0066CC] truncate">① 需求 PRD</span>
             <span class="px-1.5 py-0.2 rounded bg-white border border-[#E2E8F0] text-[7.5px] text-[#4B5563] shrink-0">定标</span>
@@ -135,6 +137,7 @@
           <p class="text-[9px] font-semibold text-[#111827] leading-snug">对齐验收基准与规范边界</p>
         </div>
 
+        <!-- 箭头 1→2 -->
         <div class="w-4 shrink-0 flex items-center justify-center">
           <svg class="w-4 h-3.5 text-[#94A3B8]" viewBox="0 0 18 16" fill="none">
             <line x1="1" y1="8" x2="13" y2="8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" class="flow-line"/>
@@ -143,7 +146,7 @@
         </div>
 
         <!-- ② 设计 -->
-        <div data-target="branch-capability" onmouseenter="focusGate('branch-capability')" onmouseleave="clearGate()" class="stage-node flex-1 min-w-0 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-2.5 py-2 flex flex-col justify-between">
+        <div data-target="gate-pre" onmouseenter="focusGate('gate-pre')" onmouseleave="clearGate()" class="stage-node flex-1 min-w-0 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-2.5 py-2 flex flex-col justify-between">
           <div class="flex items-center justify-between gap-1 mb-1">
             <span class="text-[9px] font-bold text-[#0066CC] truncate">② 设计阶段</span>
             <span class="px-1.5 py-0.2 rounded bg-white border border-[#E2E8F0] text-[7.5px] text-[#4B5563] shrink-0">前置</span>
@@ -151,6 +154,7 @@
           <p class="text-[9px] font-semibold text-[#111827] leading-snug">D2C 标注 / P2C 规则沉淀</p>
         </div>
 
+        <!-- 箭头 2→3 -->
         <div class="w-4 shrink-0 flex items-center justify-center">
           <svg class="w-4 h-3.5 text-[#0066CC]" viewBox="0 0 18 16" fill="none">
             <line x1="1" y1="8" x2="13" y2="8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" class="flow-line"/>
@@ -159,7 +163,7 @@
         </div>
 
         <!-- ③ 研发（卡点 A） -->
-        <div data-target="branch-gate-a" onmouseenter="focusGate('branch-gate-a')" onmouseleave="clearGate()" class="stage-node flex-1 min-w-0 rounded-xl border border-[#93C5FD] bg-[#EFF6FF]/75 px-2.5 py-2 flex flex-col justify-between">
+        <div data-target="gate-a" onmouseenter="focusGate('gate-a')" onmouseleave="clearGate()" class="stage-node flex-1 min-w-0 rounded-xl border border-[#93C5FD] bg-[#EFF6FF]/75 px-2.5 py-2 flex flex-col justify-between">
           <div class="flex items-center justify-between gap-1 mb-1">
             <span class="text-[9px] font-bold text-[#0066CC] truncate">③ 研发生成</span>
             <span class="px-1.5 py-0.2 rounded bg-[#0066CC] text-white text-[7.5px] font-semibold shrink-0">★ 卡点 A</span>
@@ -167,6 +171,7 @@
           <p class="text-[9px] font-semibold text-[#111827] leading-snug">初稿初筛：组件规范 + PRD</p>
         </div>
 
+        <!-- 箭头 3→4 -->
         <div class="w-4 shrink-0 flex items-center justify-center">
           <svg class="w-4 h-3.5 text-[#059669]" viewBox="0 0 18 16" fill="none">
             <line x1="1" y1="8" x2="13" y2="8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" class="flow-line"/>
@@ -175,7 +180,7 @@
         </div>
 
         <!-- ④ 测试（卡点 B） -->
-        <div data-target="branch-gate-b" onmouseenter="focusGate('branch-gate-b')" onmouseleave="clearGate()" class="stage-node flex-1 min-w-0 rounded-xl border border-[#6EE7B7] bg-[#ECFDF5]/75 px-2.5 py-2 flex flex-col justify-between">
+        <div data-target="gate-b" onmouseenter="focusGate('gate-b')" onmouseleave="clearGate()" class="stage-node flex-1 min-w-0 rounded-xl border border-[#6EE7B7] bg-[#ECFDF5]/75 px-2.5 py-2 flex flex-col justify-between">
           <div class="flex items-center justify-between gap-1 mb-1">
             <span class="text-[9px] font-bold text-[#059669] truncate">④ 测试评审</span>
             <span class="px-1.5 py-0.2 rounded bg-[#059669] text-white text-[7.5px] font-semibold shrink-0">★ 卡点 B</span>
@@ -183,6 +188,7 @@
           <p class="text-[9px] font-semibold text-[#111827] leading-snug">深度精检：规范 + 舒适度</p>
         </div>
 
+        <!-- 箭头 4→5 -->
         <div class="w-4 shrink-0 flex items-center justify-center">
           <svg class="w-4 h-3.5 text-[#94A3B8]" viewBox="0 0 18 16" fill="none">
             <line x1="1" y1="8" x2="13" y2="8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" class="flow-line"/>
@@ -191,7 +197,7 @@
         </div>
 
         <!-- ⑤ 发布 -->
-        <div data-target="branch-capability" onmouseenter="focusGate('branch-capability')" onmouseleave="clearGate()" class="stage-node flex-1 min-w-0 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-2.5 py-2 flex flex-col justify-between">
+        <div data-target="gate-post" onmouseenter="focusGate('gate-post')" onmouseleave="clearGate()" class="stage-node flex-1 min-w-0 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-2.5 py-2 flex flex-col justify-between">
           <div class="flex items-center justify-between gap-1 mb-1">
             <span class="text-[9px] font-bold text-[#111827] truncate">⑤ 发布上线</span>
             <span class="px-1.5 py-0.2 rounded bg-white border border-[#E2E8F0] text-[7.5px] text-[#4B5563] shrink-0">回流</span>
@@ -201,30 +207,35 @@
       </div>
     </section>
 
-    <!-- 2.5 就近垂直导引线：仅标出卡点 A 与卡点 B 的主干关联 -->
-    <div class="h-5 shrink-0">
-      <svg class="w-full h-full" viewBox="0 0 912 20" fill="none" preserveAspectRatio="none">
-        <!-- ③ 卡点 A 正下方短垂直线 -->
-        <circle cx="496" cy="2" r="2.2" fill="#0066CC"/>
-        <line x1="496" y1="2" x2="496" y2="17" stroke="#0066CC" stroke-opacity="0.7" stroke-width="1.4" stroke-dasharray="3 2.5"/>
-        <path d="M493 14 L496 17.5 L499 14" stroke="#0066CC" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- 2.5 主干到分支的关联导引线 -->
+    <div class="h-7 shrink-0 relative">
+      <svg class="w-full h-full" viewBox="0 0 912 28" fill="none" preserveAspectRatio="none">
+        <!-- 前置 ①② 规范标准（x=242）引出起点圆点，贯通至右侧 UI 质检能力拆解卡（x=764） -->
+        <circle cx="242" cy="3" r="2.5" fill="#64748B"/>
+        <path d="M242 3 L242 21 L764 21 L764 25.5" stroke="#64748B" stroke-opacity="0.65" stroke-width="1.35" stroke-dasharray="4 3" fill="none"/>
+        <path d="M760.5 22 L764 25.8 L767.5 22" stroke="#64748B" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
 
-        <!-- ④ 卡点 B 正下方短垂直线 -->
-        <circle cx="678" cy="2" r="2.2" fill="#059669"/>
-        <line x1="678" y1="2" x2="678" y2="17" stroke="#059669" stroke-opacity="0.75" stroke-width="1.4" stroke-dasharray="3 2.5"/>
-        <path d="M675 14 L678 17.5 L681 14" stroke="#059669" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+        <!-- ③ 卡点 A（x=456）向下连接至左侧卡点 A 卡片（x=148） -->
+        <circle cx="456" cy="3" r="2.5" fill="#0066CC"/>
+        <path d="M456 3 L456 10 L148 10 L148 25.5" stroke="#0066CC" stroke-opacity="0.72" stroke-width="1.4" stroke-dasharray="4 3" fill="none"/>
+        <path d="M144.5 22 L148 25.8 L151.5 22" stroke="#0066CC" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+
+        <!-- ④ 卡点 B（x=645）向下连接至中间卡点 B 卡片（x=456） -->
+        <circle cx="645" cy="3" r="2.5" fill="#059669"/>
+        <path d="M645 3 L645 15 L456 15 L456 25.5" stroke="#059669" stroke-opacity="0.78" stroke-width="1.4" stroke-dasharray="4 3" fill="none"/>
+        <path d="M452.5 22 L456 25.8 L459.5 22" stroke="#059669" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
       </svg>
     </div>
 
-    <!-- 3. 三列脑图分支区：卡点 A 初筛 / 卡点 B 精检 / UI 质检能力拆解 -->
-    <section class="grid grid-cols-12 gap-2.5 items-stretch flex-1 min-h-0">
+    <!-- 3. 中部脑图展开区：双卡点详情 + UI 质检两大核心抓手 -->
+    <section class="grid grid-cols-12 gap-2.5 items-stretch mb-2 flex-1 min-h-0">
 
-      <!-- 分支 1：卡点 A（研发阶段初筛） -->
-      <div id="branch-gate-a" class="gate-card col-span-4 bento-card p-3 flex flex-col justify-between min-h-0">
+      <!-- 左栏：卡点 A（研发阶段初筛） -->
+      <div id="gate-a" class="gate-card col-span-4 bento-card p-2.5 flex flex-col justify-between min-h-0">
         <div>
-          <div class="flex items-center justify-between mb-2">
-            <span class="px-2 py-0.5 rounded bg-[#EFF6FF] border border-[#BFDBFE] text-[9px] font-bold text-[#0066CC]">卡点 A · ③ 研发初筛</span>
-            <span class="text-[8px] text-[#4B5563]">早拦截 · 少返工</span>
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="px-2 py-0.5 rounded bg-[#EFF6FF] border border-[#BFDBFE] text-[9px] font-bold text-[#0066CC]">源自 ③ 研发 · 卡点 A 初筛</span>
+            <span class="text-[8px] text-[#4B5563]">早发现 · 低返工</span>
           </div>
 
           <div class="space-y-1.5">
@@ -246,17 +257,17 @@
           </div>
         </div>
 
-        <div class="pt-1.5 border-t border-[#E5E7EB] flex items-center justify-between text-[8.5px]">
-          <span class="text-[#4B5563]">未通过闭环</span>
+        <div class="pt-1.5 border-t border-[#E5E7EB] flex items-center justify-between text-[8.5px] text-[#4B5563]">
+          <span>未通过闭环</span>
           <span class="font-semibold text-[#0066CC]">↺ 回炉 ③ 研发即时修正</span>
         </div>
       </div>
 
-      <!-- 分支 2：卡点 B（测试提测阶段精检） -->
-      <div id="branch-gate-b" class="gate-card col-span-4 bento-card p-3 flex flex-col justify-between min-h-0">
+      <!-- 中栏：卡点 B（测试提测阶段精检） -->
+      <div id="gate-b" class="gate-card col-span-4 bento-card p-2.5 flex flex-col justify-between min-h-0">
         <div>
-          <div class="flex items-center justify-between mb-2">
-            <span class="px-2 py-0.5 rounded bg-[#ECFDF5] border border-[#A7F3D0] text-[9px] font-bold text-[#059669]">卡点 B · ④ 测试精检</span>
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="px-2 py-0.5 rounded bg-[#ECFDF5] border border-[#A7F3D0] text-[9px] font-bold text-[#059669]">源自 ④ 测试 · 卡点 B 精检</span>
             <span class="text-[8px] text-[#4B5563]">D2C / P2C 双路径</span>
           </div>
 
@@ -279,23 +290,26 @@
           </div>
         </div>
 
-        <div class="pt-1.5 border-t border-[#E5E7EB] flex items-center justify-between text-[8.5px]">
-          <span class="text-[#4B5563]">准出与回流</span>
-          <span class="font-semibold text-[#059669]">清零进 ⑤ 发布 · 样本回流规则库 ↺</span>
+        <div class="pt-1.5 border-t border-[#E5E7EB] flex items-center justify-between text-[8.5px] text-[#4B5563]">
+          <span>准出标准</span>
+          <span class="font-semibold text-[#059669]">→ 阻塞项清零进入 ⑤ 发布</span>
         </div>
       </div>
 
-      <!-- 分支 3：UI 质检两大核心抓手 + 人机协同 -->
-      <div id="branch-capability" class="gate-card col-span-4 bento-card p-3 flex flex-col justify-between min-h-0">
+      <!-- 右栏：UI 质检两大核心抓手拆解 -->
+      <div id="gate-pre" class="gate-card col-span-4 bento-card p-2.5 flex flex-col justify-between min-h-0">
         <div>
-          <div class="flex items-center justify-between mb-2">
-            <span class="text-[9.5px] font-bold text-[#111827]">UI 质检抓手与人机分工</span>
-            <span class="text-[8px] text-[#4B5563]">双卡点共用能力</span>
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="text-[9.5px] font-bold text-[#111827]">UI 质检核心能力拆解</span>
+            <span class="text-[8px] text-[#4B5563]">承接 ①② 前置规范</span>
           </div>
 
           <div class="space-y-1.5">
+            <!-- 组件规范 -->
             <div class="rounded-lg bg-[#F8FAFC] border border-[#E5E7EB] p-2">
-              <div class="text-[9.5px] font-bold text-[#0066CC] mb-1">1. 组件规范（自动化主检）</div>
+              <div class="flex items-center justify-between mb-1">
+                <span class="text-[9.5px] font-bold text-[#0066CC]">1. 组件规范（自动化主检）</span>
+              </div>
               <div class="grid grid-cols-3 gap-1 text-center text-[8px] font-medium text-[#111827]">
                 <div class="bg-white border border-[#E2E8F0] rounded py-0.5 px-1 truncate">组件复用合规</div>
                 <div class="bg-white border border-[#E2E8F0] rounded py-0.5 px-1 truncate">状态变体完整</div>
@@ -303,9 +317,12 @@
               </div>
             </div>
 
+            <!-- 舒适度衡量 -->
             <div class="rounded-lg bg-[#F8FAFC] border border-[#E5E7EB] p-2">
-              <div class="text-[9.5px] font-bold text-[#059669] mb-1">2. 舒适度衡量（体验基线）</div>
-              <div class="grid grid-cols-2 gap-1 text-[8px] font-medium text-[#111827]">
+              <div class="flex items-center justify-between mb-1">
+                <span class="text-[9.5px] font-bold text-[#059669]">2. 舒适度衡量（体验基线）</span>
+              </div>
+              <div class="grid grid-cols-2 gap-1 text-center text-[8px] font-medium text-[#111827]">
                 <div class="bg-white border border-[#E2E8F0] rounded py-0.5 px-1.5 truncate">• 留白与空间呼吸感</div>
                 <div class="bg-white border border-[#E2E8F0] rounded py-0.5 px-1.5 truncate">• 视觉秩序与对齐层级</div>
                 <div class="bg-white border border-[#E2E8F0] rounded py-0.5 px-1.5 truncate">• 图文密度与对比度</div>
@@ -315,13 +332,31 @@
           </div>
         </div>
 
-        <div class="pt-1.5 border-t border-[#E5E7EB] flex items-center justify-between text-[8.5px]">
-          <span class="text-[#4B5563]">人机边界</span>
-          <span class="font-semibold text-[#111827]">AI 初筛定位 · 人工定标裁决</span>
+        <div class="pt-1.5 border-t border-[#E5E7EB] flex items-center justify-between text-[8.5px] text-[#4B5563]">
+          <span>执行方式</span>
+          <span class="font-semibold text-[#111827]">规则引擎初筛 + 人工把关</span>
         </div>
       </div>
 
     </section>
+
+    <!-- 4. 底部支撑栏：人机协同边界 + 发布回流闭环 -->
+    <footer id="gate-post" class="gate-card bento-card px-3.5 py-2 shrink-0">
+      <div class="grid grid-cols-12 gap-2.5 items-center text-[8.5px]">
+        <div class="col-span-5 flex items-center gap-1.5 border-r border-[#E5E7EB] pr-2.5">
+          <span class="px-1.5 py-0.5 rounded bg-[#0066CC] text-white font-semibold shrink-0">AI 负责</span>
+          <span class="text-[#4B5563] truncate">对照 PRD 批量初筛、定位规范偏差与缺漏、生成修复建议并复检</span>
+        </div>
+        <div class="col-span-4 flex items-center gap-1.5 border-r border-[#E5E7EB] pr-2.5">
+          <span class="px-1.5 py-0.5 rounded bg-[#111827] text-white font-semibold shrink-0">人工负责</span>
+          <span class="text-[#4B5563] truncate">制定规范与舒适度基线、复杂交互与审美裁决</span>
+        </div>
+        <div class="col-span-3 flex items-center justify-between">
+          <span class="text-[#4B5563]">⑤ → ①② 闭环</span>
+          <span class="font-semibold text-[#059669]">样本回流迭代规则库 ↺</span>
+        </div>
+      </div>
+    </footer>
 
   </main>
 
