@@ -33,7 +33,7 @@
       padding: 0;
     }
 
-    /* 严格锁定 16:9 比例画布 */
+    /* 严格锁定 16:9 比例画布，垂直紧凑分布，避免上下超大留白 */
     .slide-16x9 {
       width: 100%;
       max-width: 1280px;
@@ -45,7 +45,8 @@
       overflow: hidden;
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
+      justify-content: center;
+      gap: 20px;
       position: relative;
     }
 
@@ -59,12 +60,6 @@
 
     .hairline-card:hover {
       box-shadow: 0 8px 20px -4px rgba(0, 0, 0, 0.06);
-    }
-
-    /* 路径交互高亮与弱化状态 */
-    .path-dimmed {
-      opacity: 0.32;
-      filter: grayscale(0.45);
     }
 
     .path-highlighted {
@@ -119,42 +114,27 @@
   <main class="slides-container w-full max-w-[1280px] p-4 flex flex-col gap-6 items-center">
 
     <!-- =========================================================
-         SLIDE 01: P2C 自动化质量保障全链路工作流（双路径平级纯色 + 精准坐标连线）
+         SLIDE 01: P2C 自动化质量保障全链路工作流
          ========================================================= -->
-    <section class="slide-16x9 p-8 lg:p-10" data-slide="0">
-      <!-- 顶部标题与路径筛选（拉开标题与副标题间距） -->
-      <header class="flex items-start justify-between gap-4 shrink-0">
-        <div>
-          <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white border border-black/[0.06] text-[11px] font-medium text-[#0066CC] mb-2.5">
-            <span class="w-1.5 h-1.5 rounded-full bg-[#0066CC]"></span>
-            <span>P2C QUALITY ARCHITECTURE · 双路径并行流转</span>
-          </div>
-          <h1 class="text-2xl lg:text-[28px] font-bold tracking-tight text-[#1D1D1F] leading-tight">
-            P2C 自动化质量保障全链路工作流
-          </h1>
-          <p class="text-xs lg:text-[13px] text-[#6E6E73] mt-2.5 leading-relaxed">
-            “有稿 AI 验收”与“无稿 P2C 判断”双路径并行质检，汇入统一问题治理与标准回流闭环
-          </p>
+    <section class="slide-16x9 px-9 py-7 lg:px-11 lg:py-8" data-slide="0">
+      <header class="shrink-0">
+        <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white border border-black/[0.06] text-[11px] font-medium text-[#0066CC] mb-2">
+          <span class="w-1.5 h-1.5 rounded-full bg-[#0066CC]"></span>
+          <span>P2C QUALITY ARCHITECTURE · 双路径并行流转</span>
         </div>
-
-        <!-- 路径高亮切换 -->
-        <div class="flex items-center gap-1.5 bg-white px-2.5 py-1.5 rounded-full border border-black/[0.06] text-[11px] shrink-0">
-          <span class="text-[#86868B] pl-1">路径高亮：</span>
-          <button onclick="setWorkflowFilter('all')" id="wf-all" class="px-2.5 py-0.5 rounded-full font-medium bg-[#1D1D1F] text-white transition">全部</button>
-          <button onclick="setWorkflowFilter('with-design')" id="wf-with" class="px-2.5 py-0.5 rounded-full font-medium text-[#6E6E73] hover:text-[#1D1D1F] transition">有稿 AI 验收</button>
-          <button onclick="setWorkflowFilter('no-design')" id="wf-no" class="px-2.5 py-0.5 rounded-full font-medium text-[#6E6E73] hover:text-[#1D1D1F] transition">无稿 P2C 判断</button>
-        </div>
+        <h1 class="text-2xl lg:text-[28px] font-bold tracking-tight text-[#1D1D1F] leading-tight">
+          P2C 自动化质量保障全链路工作流
+        </h1>
+        <p class="text-xs lg:text-[13px] text-[#6E6E73] mt-2 leading-relaxed">
+          “有稿 AI 验收”与“无稿 P2C 判断”双路径并行质检，汇入统一问题治理与标准回流闭环
+        </p>
       </header>
 
-      <!-- 中部主流程图容器（独立底层 SVG 动态计算每个节点的精确边缘坐标） -->
-      <div id="wf-canvas" class="relative flex-1 flex flex-col justify-center my-2 min-h-0 select-none">
-        
-        <!-- 底层统一 SVG 连线层（由 JS 精确绑定到各卡片中心点） -->
+      <!-- 中部主流程图容器 -->
+      <div id="wf-canvas" class="relative flex flex-col justify-center py-2 select-none">
         <svg id="wf-svg-layer" class="absolute inset-0 w-full h-full pointer-events-none z-0 overflow-visible"></svg>
 
-        <!-- 节点布局网格（预留充足连线通道） -->
         <div class="relative z-10 w-full flex items-center justify-between">
-
           <!-- 第 1 节点：设计产出 -->
           <div id="wf-node-start" class="hairline-card w-[11%] rounded-2xl p-3.5 text-center flex flex-col items-center justify-center">
             <div class="w-8 h-8 rounded-xl bg-[#F5F5F7] border border-black/[0.05] flex items-center justify-center text-[#1D1D1F] mb-2">
@@ -176,12 +156,10 @@
             </div>
           </div>
 
-          <!-- 第 3 区域：双路径并行区（上下两行高度均等、视觉平级、纯色区分无渐变） -->
-          <div class="w-[37%] flex flex-col justify-between gap-5">
-            
-            <!-- 并行路径 A（上半）：有稿 · 纯净科技蓝纯色系 -->
-            <div id="group-with-design" class="flex items-stretch justify-between gap-6 transition-all">
-              <!-- 主判断卡 -->
+          <!-- 第 3 区域：双路径并行区 -->
+          <div class="w-[37%] flex flex-col justify-between gap-4">
+            <!-- 并行路径 A：有稿 · 纯色科技蓝 -->
+            <div id="group-with-design" class="flex items-stretch justify-between gap-6">
               <div id="wf-node-with-main" class="w-[46%] rounded-2xl bg-[#F2F7FF] border border-[#0066CC]/30 p-3.5 flex flex-col justify-between shadow-2xs">
                 <div class="flex items-center justify-between gap-1 mb-1.5">
                   <span class="px-2.5 py-0.5 rounded-full bg-[#0066CC] text-white text-[11px] font-semibold whitespace-nowrap">有稿</span>
@@ -193,16 +171,14 @@
                 </div>
               </div>
 
-              <!-- 右侧对应细化执行卡（与下方两张子卡严格左对齐、同宽） -->
               <div id="wf-node-with-sub" class="w-[46%] rounded-2xl bg-[#F2F7FF] border border-[#0066CC]/25 px-3.5 py-3 flex flex-col justify-center">
                 <div class="text-[12px] font-bold text-[#0066CC] whitespace-nowrap">设计稿还原度校验</div>
                 <div class="text-[10px] text-[#424245] mt-1 leading-snug">像素级比对布局、间距与样式一致性</div>
               </div>
             </div>
 
-            <!-- 并行路径 B（下半）：无稿 · 纯净青绿纯色系（无渐变，与上方平级对称） -->
-            <div id="group-no-design" class="flex items-stretch justify-between gap-6 transition-all">
-              <!-- 主判断卡 -->
+            <!-- 并行路径 B：无稿 · 纯色青绿 -->
+            <div id="group-no-design" class="flex items-stretch justify-between gap-6">
               <div id="wf-node-no-main" class="w-[46%] rounded-2xl bg-[#F0FAF8] border border-[#0F766E]/30 p-3.5 flex flex-col justify-between shadow-2xs">
                 <div class="flex items-center justify-between gap-1 mb-1.5">
                   <span class="px-2.5 py-0.5 rounded-full bg-[#0F766E] text-white text-[11px] font-semibold whitespace-nowrap">无稿</span>
@@ -214,7 +190,6 @@
                 </div>
               </div>
 
-              <!-- 右侧上下堆叠两张子卡（与上方右侧卡片严格左右对齐） -->
               <div class="w-[46%] flex flex-col justify-between gap-2">
                 <div id="wf-node-no-sub1" class="rounded-xl bg-[#F0FAF8] border border-[#0F766E]/25 px-3.5 py-2 flex flex-col justify-center">
                   <div class="text-[12px] font-bold text-[#0F766E] whitespace-nowrap">组件规范</div>
@@ -226,7 +201,6 @@
                 </div>
               </div>
             </div>
-
           </div>
 
           <!-- 第 4 节点：统一问题结构 -->
@@ -246,11 +220,9 @@
             <div class="text-[13px] font-bold text-[#0066CC] whitespace-nowrap">质量数据回流</div>
             <div class="text-[10px] text-[#6E6E73] mt-1 whitespace-nowrap">驱动标准迭代</div>
           </div>
-
         </div>
 
-        <!-- 底部虚线回流文字标签（位置由 SVG 回流轨道居中衬托） -->
-        <div class="h-8 flex items-end justify-center mt-2">
+        <div class="h-7 flex items-end justify-center mt-1.5">
           <span id="wf-feedback-badge" class="relative z-10 bg-[#F5F5F7] px-3.5 py-0.5 text-[11px] font-medium text-[#6E6E73] whitespace-nowrap">
             ↺ 回流标准 · 持续反哺设计产出规范
           </span>
@@ -272,93 +244,84 @@
     </section>
 
     <!-- =========================================================
-         SLIDE 02: 三阶段能力矩阵（消除中部多余空白，内容充实饱满）
+         SLIDE 02: 三阶段能力矩阵
          ========================================================= -->
-    <section class="slide-16x9 p-8 lg:p-10 hidden" data-slide="1">
+    <section class="slide-16x9 px-9 py-7 lg:px-11 lg:py-8 hidden" data-slide="1">
       <header class="shrink-0">
-        <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white border border-black/[0.06] text-[11px] font-medium text-[#0066CC] mb-2.5">
+        <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white border border-black/[0.06] text-[11px] font-medium text-[#0066CC] mb-2">
           <span class="w-1.5 h-1.5 rounded-full bg-[#0066CC]"></span>
           <span>P2C CAPABILITY MATRIX · 演进阶段与能力矩阵</span>
         </div>
         <h1 class="text-2xl lg:text-[28px] font-bold tracking-tight text-[#1D1D1F] leading-tight">
           三阶段能力矩阵：从当前基座到智能闭环
         </h1>
-        <p class="text-xs lg:text-[13px] text-[#6E6E73] mt-2.5 leading-relaxed">
+        <p class="text-xs lg:text-[13px] text-[#6E6E73] mt-2 leading-relaxed">
           分阶段推进质量规则沉淀、全链路自动化检测与受控闭环治理
         </p>
       </header>
 
-      <!-- 三列卡片网格（适度收紧高度并拉开内部列表间距，消除空洞感） -->
-      <div class="flex-1 flex items-center my-2 min-h-0">
-        <div class="w-full grid grid-cols-3 gap-6">
-          
-          <!-- 卡片 01：已具备 -->
-          <div class="hairline-card rounded-2xl p-6 lg:p-7 flex flex-col justify-between gap-6">
-            <div>
-              <div class="flex items-center justify-between mb-3.5">
-                <span class="px-2.5 py-0.5 rounded-full bg-[#F5F5F7] text-[#1D1D1F] text-[11px] font-semibold">当前基座</span>
-                <span class="text-xs font-semibold text-[#86868B]">01</span>
-              </div>
-              <h2 class="text-2xl font-bold text-[#1D1D1F]">已具备</h2>
-              <p class="text-xs text-[#86868B] mt-1">当前基座</p>
-              <div class="h-[1px] bg-black/[0.06] my-5"></div>
-              <ul class="space-y-4 text-[14px] text-[#1D1D1F] font-medium">
-                <li class="flex items-center gap-3"><span class="w-1.5 h-1.5 rounded-full bg-[#1D1D1F]/45 shrink-0"></span>AI 验收 / P2C 双路径</li>
-                <li class="flex items-center gap-3"><span class="w-1.5 h-1.5 rounded-full bg-[#1D1D1F]/45 shrink-0"></span>组件合规 / 视觉舒适度双维度</li>
-                <li class="flex items-center gap-3"><span class="w-1.5 h-1.5 rounded-full bg-[#1D1D1F]/45 shrink-0"></span>生产—检测—修复—回流闭环</li>
-              </ul>
+      <div class="grid grid-cols-3 gap-6 py-1">
+        <div class="hairline-card rounded-2xl p-6 flex flex-col justify-between gap-5">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="px-2.5 py-0.5 rounded-full bg-[#F5F5F7] text-[#1D1D1F] text-[11px] font-semibold">当前基座</span>
+              <span class="text-xs font-semibold text-[#86868B]">01</span>
             </div>
-            <div class="rounded-xl bg-[#F5F5F7] px-4 py-3 text-xs text-[#6E6E73] leading-relaxed">
-              <span class="font-semibold text-[#1D1D1F]">核心支撑：</span>两类验证路径已跑通
-            </div>
+            <h2 class="text-2xl font-bold text-[#1D1D1F]">已具备</h2>
+            <p class="text-xs text-[#86868B] mt-1">当前基座</p>
+            <div class="h-[1px] bg-black/[0.06] my-4"></div>
+            <ul class="space-y-3.5 text-[14px] text-[#1D1D1F] font-medium">
+              <li class="flex items-center gap-3"><span class="w-1.5 h-1.5 rounded-full bg-[#1D1D1F]/45 shrink-0"></span>AI 验收 / P2C 双路径</li>
+              <li class="flex items-center gap-3"><span class="w-1.5 h-1.5 rounded-full bg-[#1D1D1F]/45 shrink-0"></span>组件合规 / 视觉舒适度双维度</li>
+              <li class="flex items-center gap-3"><span class="w-1.5 h-1.5 rounded-full bg-[#1D1D1F]/45 shrink-0"></span>生产—检测—修复—回流闭环</li>
+            </ul>
           </div>
-
-          <!-- 卡片 02：建设中（当前焦点，科技蓝纯色系） -->
-          <div class="hairline-card rounded-2xl p-6 lg:p-7 flex flex-col justify-between gap-6 border-[#0066CC]/30 bg-[#F7FAFF]">
-            <div>
-              <div class="flex items-center justify-between mb-3.5">
-                <span class="px-2.5 py-0.5 rounded-full bg-[#0066CC] text-white text-[11px] font-semibold">当前重点</span>
-                <span class="text-xs font-semibold text-[#0066CC]">02</span>
-              </div>
-              <h2 class="text-2xl font-bold text-[#0066CC]">建设中</h2>
-              <p class="text-xs text-[#6E6E73] mt-1">当前重点</p>
-              <div class="h-[1px] bg-[#0066CC]/15 my-5"></div>
-              <ul class="space-y-4 text-[14px] text-[#1D1D1F] font-medium">
-                <li class="flex items-center gap-3"><span class="w-1.5 h-1.5 rounded-full bg-[#0066CC] shrink-0"></span>组件规则与资产底座</li>
-                <li class="flex items-center gap-3"><span class="w-1.5 h-1.5 rounded-full bg-[#0066CC] shrink-0"></span>前置生成约束与使用指引</li>
-                <li class="flex items-center gap-3"><span class="w-1.5 h-1.5 rounded-full bg-[#0066CC] shrink-0"></span>三类检测与平台接入</li>
-              </ul>
-            </div>
-            <div class="rounded-xl bg-[#0066CC]/[0.07] border border-[#0066CC]/15 px-4 py-3 text-xs text-[#1D1D1F] leading-relaxed">
-              <span class="font-semibold text-[#0066CC]">验证重点：</span>规则有效、检测可信、问题可闭环
-            </div>
+          <div class="rounded-xl bg-[#F5F5F7] px-4 py-3 text-xs text-[#6E6E73] leading-relaxed">
+            <span class="font-semibold text-[#1D1D1F]">核心支撑：</span>两类验证路径已跑通
           </div>
+        </div>
 
-          <!-- 卡片 03：规划态 -->
-          <div class="hairline-card rounded-2xl p-6 lg:p-7 flex flex-col justify-between gap-6">
-            <div>
-              <div class="flex items-center justify-between mb-3.5">
-                <span class="px-2.5 py-0.5 rounded-full bg-[#F5F5F7] text-[#6E6E73] text-[11px] font-semibold">受控演进</span>
-                <span class="text-xs font-semibold text-[#86868B]">03</span>
-              </div>
-              <h2 class="text-2xl font-bold text-[#6E6E73]">规划态</h2>
-              <p class="text-xs text-[#86868B] mt-1">受控演进</p>
-              <div class="h-[1px] bg-black/[0.06] my-5"></div>
-              <ul class="space-y-4 text-[14px] text-[#424245] font-medium">
-                <li class="flex items-center gap-3"><span class="w-1.5 h-1.5 rounded-full bg-[#86868B] shrink-0"></span>受控的 AI 自动修复</li>
-                <li class="flex items-center gap-3"><span class="w-1.5 h-1.5 rounded-full bg-[#86868B] shrink-0"></span>质量看板与效果评估</li>
-                <li class="flex items-center gap-3"><span class="w-1.5 h-1.5 rounded-full bg-[#86868B] shrink-0"></span>基于数据的规则迭代</li>
-              </ul>
+        <div class="hairline-card rounded-2xl p-6 flex flex-col justify-between gap-5 border-[#0066CC]/30 bg-[#F7FAFF]">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="px-2.5 py-0.5 rounded-full bg-[#0066CC] text-white text-[11px] font-semibold">当前重点</span>
+              <span class="text-xs font-semibold text-[#0066CC]">02</span>
             </div>
-            <div class="rounded-xl bg-[#F5F5F7] px-4 py-3 text-xs text-[#6E6E73] leading-relaxed">
-              <span class="font-semibold text-[#1D1D1F]">进入条件：</span>低风险、高置信度场景；检测驱动受控修改，并强制复检
-            </div>
+            <h2 class="text-2xl font-bold text-[#0066CC]">建设中</h2>
+            <p class="text-xs text-[#6E6E73] mt-1">当前重点</p>
+            <div class="h-[1px] bg-[#0066CC]/15 my-4"></div>
+            <ul class="space-y-3.5 text-[14px] text-[#1D1D1F] font-medium">
+              <li class="flex items-center gap-3"><span class="w-1.5 h-1.5 rounded-full bg-[#0066CC] shrink-0"></span>组件规则与资产底座</li>
+              <li class="flex items-center gap-3"><span class="w-1.5 h-1.5 rounded-full bg-[#0066CC] shrink-0"></span>前置生成约束与使用指引</li>
+              <li class="flex items-center gap-3"><span class="w-1.5 h-1.5 rounded-full bg-[#0066CC] shrink-0"></span>三类检测与平台接入</li>
+            </ul>
           </div>
+          <div class="rounded-xl bg-[#0066CC]/[0.07] border border-[#0066CC]/15 px-4 py-3 text-xs text-[#1D1D1F] leading-relaxed">
+            <span class="font-semibold text-[#0066CC]">验证重点：</span>规则有效、检测可信、问题可闭环
+          </div>
+        </div>
 
+        <div class="hairline-card rounded-2xl p-6 flex flex-col justify-between gap-5">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="px-2.5 py-0.5 rounded-full bg-[#F5F5F7] text-[#6E6E73] text-[11px] font-semibold">受控演进</span>
+              <span class="text-xs font-semibold text-[#86868B]">03</span>
+            </div>
+            <h2 class="text-2xl font-bold text-[#6E6E73]">规划态</h2>
+            <p class="text-xs text-[#86868B] mt-1">受控演进</p>
+            <div class="h-[1px] bg-black/[0.06] my-4"></div>
+            <ul class="space-y-3.5 text-[14px] text-[#424245] font-medium">
+              <li class="flex items-center gap-3"><span class="w-1.5 h-1.5 rounded-full bg-[#86868B] shrink-0"></span>受控的 AI 自动修复</li>
+              <li class="flex items-center gap-3"><span class="w-1.5 h-1.5 rounded-full bg-[#86868B] shrink-0"></span>质量看板与效果评估</li>
+              <li class="flex items-center gap-3"><span class="w-1.5 h-1.5 rounded-full bg-[#86868B] shrink-0"></span>基于数据的规则迭代</li>
+            </ul>
+          </div>
+          <div class="rounded-xl bg-[#F5F5F7] px-4 py-3 text-xs text-[#6E6E73] leading-relaxed">
+            <span class="font-semibold text-[#1D1D1F]">进入条件：</span>低风险、高置信度场景；检测驱动受控修改，并强制复检
+          </div>
         </div>
       </div>
 
-      <!-- 底部阶段指示 -->
       <footer class="flex items-center justify-between px-2 text-xs text-[#6E6E73] shrink-0">
         <span>阶段一：框架与最小验证</span>
         <span class="flex-1 h-[1px] bg-black/[0.08] mx-4"></span>
@@ -371,24 +334,24 @@
     <!-- =========================================================
          SLIDE 03: P2C 演进阶段路线
          ========================================================= -->
-    <section class="slide-16x9 p-8 lg:p-10 hidden" data-slide="2">
+    <section class="slide-16x9 px-9 py-7 lg:px-11 lg:py-8 hidden" data-slide="2">
       <header class="shrink-0">
-        <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white border border-black/[0.06] text-[11px] font-medium text-[#0066CC] mb-2.5">
+        <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white border border-black/[0.06] text-[11px] font-medium text-[#0066CC] mb-2">
           <span class="w-1.5 h-1.5 rounded-full bg-[#0066CC]"></span>
           <span>ROADMAP · 演进路线</span>
         </div>
         <h1 class="text-2xl lg:text-[28px] font-bold tracking-tight text-[#1D1D1F] leading-tight">
           P2C 演进阶段：从框架验证到智能闭环
         </h1>
-        <p class="text-xs lg:text-[13px] text-[#6E6E73] mt-2.5 leading-relaxed">
+        <p class="text-xs lg:text-[13px] text-[#6E6E73] mt-2 leading-relaxed">
           分阶段推进质量体系落地，逐步构建规模化智能质检能力
         </p>
       </header>
 
-      <div class="flex-1 flex flex-col justify-center my-3 min-h-0">
-        <div class="grid grid-cols-3 gap-6 mb-5">
+      <div class="flex flex-col gap-4 py-1">
+        <div class="grid grid-cols-3 gap-6">
           <div onclick="selectRoadmapStage(0)" class="cursor-pointer group">
-            <div class="flex items-center gap-2 mb-2.5">
+            <div class="flex items-center gap-2 mb-2">
               <span id="rm-label-0" class="text-xs font-bold text-[#0066CC]">阶段一</span>
               <span id="rm-badge-0" class="px-2 py-0.5 rounded-full bg-[#0066CC] text-white text-[10px] font-semibold">当前推进</span>
             </div>
@@ -399,7 +362,7 @@
           </div>
 
           <div onclick="selectRoadmapStage(1)" class="cursor-pointer group">
-            <div class="flex items-center gap-2 mb-2.5">
+            <div class="flex items-center gap-2 mb-2">
               <span id="rm-label-1" class="text-xs font-bold text-[#6E6E73]">阶段二</span>
               <span id="rm-badge-1" class="hidden px-2 py-0.5 rounded-full bg-[#0066CC] text-white text-[10px] font-semibold">当前推进</span>
             </div>
@@ -410,7 +373,7 @@
           </div>
 
           <div onclick="selectRoadmapStage(2)" class="cursor-pointer group">
-            <div class="flex items-center gap-2 mb-2.5">
+            <div class="flex items-center gap-2 mb-2">
               <span id="rm-label-2" class="text-xs font-bold text-[#6E6E73]">阶段三</span>
               <span id="rm-badge-2" class="hidden px-2 py-0.5 rounded-full bg-[#0066CC] text-white text-[10px] font-semibold">当前推进</span>
             </div>
@@ -421,8 +384,8 @@
           </div>
         </div>
 
-        <div class="grid grid-cols-3 gap-6 flex-1 max-h-[280px]">
-          <div id="rm-card-0" onclick="selectRoadmapStage(0)" class="hairline-card path-highlighted rounded-2xl p-6 flex flex-col justify-between cursor-pointer">
+        <div class="grid grid-cols-3 gap-6">
+          <div id="rm-card-0" onclick="selectRoadmapStage(0)" class="hairline-card path-highlighted rounded-2xl p-6 flex flex-col justify-between gap-6 min-h-[250px] cursor-pointer">
             <div>
               <h3 class="text-lg font-bold text-[#1D1D1F] mb-3.5">框架与最小验证</h3>
               <span class="inline-block px-2 py-0.5 rounded bg-[#F5F5F7] text-[#6E6E73] text-[10px] font-semibold mb-2">目标</span>
@@ -436,7 +399,7 @@
             </div>
           </div>
 
-          <div id="rm-card-1" onclick="selectRoadmapStage(1)" class="hairline-card rounded-2xl p-6 flex flex-col justify-between cursor-pointer">
+          <div id="rm-card-1" onclick="selectRoadmapStage(1)" class="hairline-card rounded-2xl p-6 flex flex-col justify-between gap-6 min-h-[250px] cursor-pointer">
             <div>
               <h3 class="text-lg font-bold text-[#1D1D1F] mb-3.5">标准稳定与平台化</h3>
               <span class="inline-block px-2 py-0.5 rounded bg-[#F5F5F7] text-[#6E6E73] text-[10px] font-semibold mb-2">目标</span>
@@ -450,7 +413,7 @@
             </div>
           </div>
 
-          <div id="rm-card-2" onclick="selectRoadmapStage(2)" class="hairline-card rounded-2xl p-6 flex flex-col justify-between cursor-pointer">
+          <div id="rm-card-2" onclick="selectRoadmapStage(2)" class="hairline-card rounded-2xl p-6 flex flex-col justify-between gap-6 min-h-[250px] cursor-pointer">
             <div>
               <h3 class="text-lg font-bold text-[#1D1D1F] mb-3.5">智能修复闭环</h3>
               <span class="inline-block px-2 py-0.5 rounded bg-[#F5F5F7] text-[#6E6E73] text-[10px] font-semibold mb-2">目标</span>
@@ -475,47 +438,47 @@
     <!-- =========================================================
          SLIDE 04: 三类支持，汇聚成可落地的公共能力
          ========================================================= -->
-    <section class="slide-16x9 p-8 lg:p-10 hidden" data-slide="3">
+    <section class="slide-16x9 px-9 py-7 lg:px-11 lg:py-8 hidden" data-slide="3">
       <header class="shrink-0">
-        <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white border border-black/[0.06] text-[11px] font-medium text-[#0066CC] mb-2.5">
+        <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white border border-black/[0.06] text-[11px] font-medium text-[#0066CC] mb-2">
           <span class="w-1.5 h-1.5 rounded-full bg-[#0066CC]"></span>
           <span>CONVERGENCE MODEL · 协同推进</span>
         </div>
         <h1 class="text-2xl lg:text-[28px] font-bold tracking-tight text-[#1D1D1F] leading-tight">
           三类支持，汇聚成可落地的公共能力
         </h1>
-        <p class="text-xs lg:text-[13px] text-[#6E6E73] mt-2.5 leading-relaxed">
+        <p class="text-xs lg:text-[13px] text-[#6E6E73] mt-2 leading-relaxed">
           关键不是单点投入，而是三类资源协同进入验证
         </p>
       </header>
 
-      <div class="flex-1 flex items-center justify-between my-3 min-h-0">
-        <div class="w-[50%] flex flex-col justify-between gap-4">
-          <div class="hairline-card rounded-2xl px-5 py-4 flex items-start gap-3.5">
+      <div class="flex items-center justify-between py-1">
+        <div class="w-[50%] flex flex-col justify-between gap-3.5">
+          <div class="hairline-card rounded-2xl px-5 py-3.5 flex items-start gap-3.5">
             <span class="w-6 h-6 rounded-full bg-[#1D1D1F] text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">1</span>
             <div>
               <h3 class="text-[14px] font-bold text-[#1D1D1F]">方向性支持</h3>
-              <p class="text-xs text-[#6E6E73] mt-1.5 leading-relaxed">
+              <p class="text-xs text-[#6E6E73] mt-1 leading-relaxed">
                 认可 P2C 设计质量保障为持续建设的公共能力，并支持平台、场景数据与跨团队资源优先进入验证
               </p>
             </div>
           </div>
 
-          <div class="hairline-card rounded-2xl px-5 py-4 flex items-start gap-3.5">
+          <div class="hairline-card rounded-2xl px-5 py-3.5 flex items-start gap-3.5">
             <span class="w-6 h-6 rounded-full bg-[#0066CC] text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">2</span>
             <div>
               <h3 class="text-[14px] font-bold text-[#1D1D1F]">跨团队规则共建</h3>
-              <p class="text-xs text-[#6E6E73] mt-1.5 leading-relaxed">
+              <p class="text-xs text-[#6E6E73] mt-1 leading-relaxed">
                 设计系统、平台、产品与研发共同确认规则边界、质量门槛与试点范围
               </p>
             </div>
           </div>
 
-          <div class="hairline-card rounded-2xl px-5 py-4 flex items-start gap-3.5">
+          <div class="hairline-card rounded-2xl px-5 py-3.5 flex items-start gap-3.5">
             <span class="w-6 h-6 rounded-full bg-[#0F766E] text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">3</span>
             <div>
               <h3 class="text-[14px] font-bold text-[#1D1D1F]">真实场景与质量数据</h3>
-              <p class="text-xs text-[#6E6E73] mt-1.5 leading-relaxed">
+              <p class="text-xs text-[#6E6E73] mt-1 leading-relaxed">
                 提供代表性产品、样本与人工复核，建立准确性、效率与质量提升基线
               </p>
             </div>
@@ -523,20 +486,19 @@
         </div>
 
         <div class="w-[15%] flex items-center justify-center relative">
-          <svg class="w-full h-[260px]" viewBox="0 0 180 260" fill="none" preserveAspectRatio="none">
-            <path d="M0 42 H 56 V 130 H 174" stroke="#94A3B8" stroke-width="1.25" fill="none"/>
-            <line x1="0" y1="130" x2="174" y2="130" stroke="#0066CC" stroke-width="1.25"/>
-            <path d="M0 218 H 56 V 130" stroke="#94A3B8" stroke-width="1.25" fill="none"/>
-            <path d="M168 125.5L175 130L168 134.5" stroke="#0066CC" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+          <svg class="w-full h-[250px]" viewBox="0 0 180 250" fill="none" preserveAspectRatio="none">
+            <path d="M0 40 H 56 V 125 H 174" stroke="#94A3B8" stroke-width="1.25" fill="none"/>
+            <line x1="0" y1="125" x2="174" y2="125" stroke="#0066CC" stroke-width="1.25"/>
+            <path d="M0 210 H 56 V 125" stroke="#94A3B8" stroke-width="1.25" fill="none"/>
+            <path d="M168 120.5L175 125L168 129.5" stroke="#0066CC" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
           </svg>
           <span class="absolute bg-white border border-black/[0.08] px-2.5 py-1 rounded-full text-[11px] font-semibold text-[#0066CC] shadow-2xs whitespace-nowrap">
             汇聚验证 →
           </span>
         </div>
 
-        <!-- 右侧共同目标卡（纯净纯色，无渐变） -->
         <div class="w-[35%]">
-          <div class="hairline-card rounded-3xl p-7 border-[#0066CC]/30 bg-[#F7FAFF] flex flex-col justify-between min-h-[240px]">
+          <div class="hairline-card rounded-3xl p-7 border-[#0066CC]/30 bg-[#F7FAFF] flex flex-col justify-between min-h-[235px]">
             <div class="flex items-center justify-between">
               <span class="px-3 py-1 rounded-full bg-[#0066CC]/10 text-[#0066CC] text-xs font-semibold">共同目标</span>
               <span class="w-7 h-7 rounded-full bg-[#0066CC] text-white flex items-center justify-center">
@@ -568,12 +530,10 @@
   <script>
     let currentSlide = 0;
     let showAll = false;
-    let currentWfFilter = 'all';
 
     const slides = document.querySelectorAll('.slide-16x9');
     const tabs = document.querySelectorAll('.tab-btn');
 
-    // 动态绘制第 1 页全链路工作流的精确 SVG 连线（确保所有箭头像素级对齐卡片边缘中心）
     function drawWorkflowConnectors() {
       const canvas = document.getElementById('wf-canvas');
       const svg = document.getElementById('wf-svg-layer');
@@ -610,8 +570,8 @@
 
       if (!start || !diamond || !withMain || !withSub || !noMain || !noSub1 || !noSub2 || !issue || !fix || !back) return;
 
-      const blueStroke = currentWfFilter === 'no-design' ? 'rgba(0,102,204,0.28)' : '#0066CC';
-      const tealStroke = currentWfFilter === 'with-design' ? 'rgba(15,118,110,0.28)' : '#0F766E';
+      const blueStroke = '#0066CC';
+      const tealStroke = '#0F766E';
       const grayStroke = '#94A3B8';
 
       const arrowHead = (x, y, dir, color) => {
@@ -624,56 +584,43 @@
         return '';
       };
 
-      // 菱形左右顶点X坐标（旋转后实际视觉左右顶点）
       const dLeft = diamond.cx - 38;
       const dRight = diamond.cx + 38;
-
-      // 分叉X坐标
       const splitX1 = (dRight + withMain.left) / 2;
       const splitX2 = (noMain.right + noSub1.left) / 2;
       const mergeX = (withSub.right + issue.left) / 2;
-
-      // 底部回流虚线Y坐标
-      const fbY = fbBadge ? fbBadge.cy : (back.bottom + 24);
+      const fbY = fbBadge ? fbBadge.cy : (back.bottom + 20);
 
       let paths = '';
 
-      // 1. 设计产出 -> 菱形
       paths += `<line x1="${start.right}" y1="${start.cy}" x2="${dLeft - 2}" y2="${diamond.cy}" stroke="${grayStroke}" stroke-width="1.3"/>`;
       paths += arrowHead(dLeft - 1, diamond.cy, 'right', grayStroke);
 
-      // 2. 菱形 -> 有稿主卡（科技蓝）
       paths += `<path d="M ${dRight} ${diamond.cy} H ${splitX1} V ${withMain.cy} H ${withMain.left - 2}" stroke="${blueStroke}" stroke-width="1.3" fill="none"/>`;
       paths += arrowHead(withMain.left - 1, withMain.cy, 'right', blueStroke);
 
-      // 3. 菱形 -> 无稿主卡（青绿）
       paths += `<path d="M ${dRight} ${diamond.cy} H ${splitX1} V ${noMain.cy} H ${noMain.left - 2}" stroke="${tealStroke}" stroke-width="1.3" fill="none"/>`;
       paths += arrowHead(noMain.left - 1, noMain.cy, 'right', tealStroke);
 
-      // 4. 有稿主卡 -> 有稿右侧卡
       paths += `<line x1="${withMain.right}" y1="${withMain.cy}" x2="${withSub.left - 2}" y2="${withSub.cy}" stroke="${blueStroke}" stroke-width="1.3"/>`;
       paths += arrowHead(withSub.left - 1, withSub.cy, 'right', blueStroke);
 
-      // 5. 无稿主卡 -> 组件规范 & 视觉舒适度
       paths += `<path d="M ${noMain.right} ${noMain.cy} H ${splitX2} V ${noSub1.cy} H ${noSub1.left - 2}" stroke="${tealStroke}" stroke-width="1.3" fill="none"/>`;
       paths += arrowHead(noSub1.left - 1, noSub1.cy, 'right', tealStroke);
       paths += `<path d="M ${noMain.right} ${noMain.cy} H ${splitX2} V ${noSub2.cy} H ${noSub2.left - 2}" stroke="${tealStroke}" stroke-width="1.3" fill="none"/>`;
       paths += arrowHead(noSub2.left - 1, noSub2.cy, 'right', tealStroke);
 
-      // 6. 右侧三路汇合 -> 统一问题结构
       paths += `<path d="M ${withSub.right} ${withSub.cy} H ${mergeX} V ${issue.cy} H ${issue.left - 2}" stroke="${blueStroke}" stroke-width="1.3" fill="none"/>`;
       paths += `<path d="M ${noSub1.right} ${noSub1.cy} H ${mergeX} V ${issue.cy}" stroke="${tealStroke}" stroke-width="1.3" fill="none"/>`;
       paths += `<path d="M ${noSub2.right} ${noSub2.cy} H ${mergeX} V ${issue.cy}" stroke="${tealStroke}" stroke-width="1.3" fill="none"/>`;
       paths += arrowHead(issue.left - 1, issue.cy, 'right', grayStroke);
 
-      // 7. 统一问题结构 -> 修复与复检 -> 质量数据回流
       paths += `<line x1="${issue.right}" y1="${issue.cy}" x2="${fix.left - 2}" y2="${fix.cy}" stroke="${grayStroke}" stroke-width="1.3"/>`;
       paths += arrowHead(fix.left - 1, fix.cy, 'right', grayStroke);
 
       paths += `<line x1="${fix.right}" y1="${fix.cy}" x2="${back.left - 2}" y2="${back.cy}" stroke="${grayStroke}" stroke-width="1.3"/>`;
       paths += arrowHead(back.left - 1, back.cy, 'right', grayStroke);
 
-      // 8. 质量数据回流底边中心 -> 虚线回流至设计产出底边中心
       paths += `<path d="M ${back.cx} ${back.bottom} V ${fbY} H ${start.cx} V ${start.bottom + 3}" stroke="${grayStroke}" stroke-width="1.3" stroke-dasharray="4 4" fill="none"/>`;
       paths += arrowHead(start.cx, start.bottom + 2, 'up', grayStroke);
 
@@ -730,40 +677,6 @@
         requestAnimationFrame(() => setTimeout(drawWorkflowConnectors, 50));
       }
     });
-
-    function setWorkflowFilter(mode) {
-      currentWfFilter = mode;
-      const withGroup = document.getElementById('group-with-design');
-      const noGroup = document.getElementById('group-no-design');
-      const btns = {
-        'all': document.getElementById('wf-all'),
-        'with-design': document.getElementById('wf-with'),
-        'no-design': document.getElementById('wf-no')
-      };
-
-      Object.keys(btns).forEach(k => {
-        if (k === mode) {
-          btns[k].classList.add('bg-[#1D1D1F]', 'text-white');
-          btns[k].classList.remove('text-[#6E6E73]');
-        } else {
-          btns[k].classList.remove('bg-[#1D1D1F]', 'text-white');
-          btns[k].classList.add('text-[#6E6E73]');
-        }
-      });
-
-      if (mode === 'all') {
-        withGroup.classList.remove('path-dimmed');
-        noGroup.classList.remove('path-dimmed');
-      } else if (mode === 'with-design') {
-        withGroup.classList.remove('path-dimmed');
-        noGroup.classList.add('path-dimmed');
-      } else {
-        withGroup.classList.add('path-dimmed');
-        noGroup.classList.remove('path-dimmed');
-      }
-
-      drawWorkflowConnectors();
-    }
 
     function selectRoadmapStage(idx) {
       for (let i = 0; i < 3; i++) {
