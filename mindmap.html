@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PRD to Code 质量保障脑图 · AI 验收 × UI 质检</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+    :root {
+      --bg-canvas: #F8FAFC;
+      --card-surface: #FFFFFF;
+      --text-primary: #111827;
+      --text-secondary: #4B5563;
+      --text-tertiary: #6B7280;
+      --accent-blue: #0066CC;
+      --accent-emerald: #059669;
+      --border-subtle: #E2E8F0;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Inter", sans-serif;
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100%;
+      overflow-x: hidden;
+    }
+
+    /* 纯净 16:9 画布：适配飞书嵌入，上下居中、防裁切 */
+    .pure-slide-16x9 {
+      width: 100%;
+      max-width: 960px;
+      aspect-ratio: 16 / 9;
+      background-color: var(--bg-canvas);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      position: relative;
+      margin: auto;
+    }
+
+    .bento-card {
+      background: var(--card-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.03);
+      transition: all 0.22s ease;
+    }
+
+    .bento-card:hover {
+      border-color: #CBD5E1;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
+    }
+
+    .stage-node {
+      transition: all 0.2s ease;
+      cursor: pointer;
+    }
+
+    .stage-node:hover, .stage-node.active {
+      border-color: #0066CC;
+      background-color: #EFF6FF;
+      transform: translateY(-1px);
+    }
+
+    .gate-card {
+      transition: all 0.22s ease;
+    }
+
+    .gate-card.highlighted {
+      border-color: #0066CC;
+      box-shadow: 0 0 0 2px rgba(0, 102, 204, 0.12);
+    }
+
+    @keyframes dashFlowSmooth {
+      to { stroke-dashoffset: -24; }
+    }
+
+    .flow-line {
+      stroke-dasharray: 6 4;
+      animation: dashFlowSmooth 1.8s linear infinite;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex items-center justify-center bg-[#F8FAFC] py-3">
+
+  <main class="pure-slide-16x9 px-6 py-3.5">
+
+    <!-- 1. 顶部标题区 -->
+    <header class="shrink-0 mb-2.5 flex items-end justify-between gap-4">
+      <div>
+        <div class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-white border border-[#E2E8F0] text-[9.5px] font-medium text-[#0066CC] mb-1">
+          <span class="w-1.5 h-1.5 rounded-full bg-[#0066CC]"></span>
+          <span>PRD TO CODE · 质量保障全景脑图</span>
+        </div>
+        <h1 class="text-lg lg:text-[20px] font-bold tracking-tight text-[#111827] leading-snug">
+          全流程双卡点治理：<span class="text-[#0066CC]">AI 验收</span> × <span class="text-[#059669]">UI 质检</span> 嵌入节点
+        </h1>
+      </div>
+      <div class="text-right shrink-0 hidden sm:block">
+        <span class="text-[10px] text-[#4B5563]">悬停流程节点可联动高亮对应卡点</span>
+      </div>
+    </header>
+
+    <!-- 2. 主干流程时间轴（对应白板左右半区：能做 P2C vs 好用验收发布） -->
+    <section class="bento-card p-3 mb-2.5 shrink-0">
+      <!-- 左右半区标签栏 -->
+      <div class="grid grid-cols-5 gap-2 mb-1.5 text-[9px] font-semibold">
+        <div class="col-span-3 flex items-center gap-1.5 px-2 py-0.5 rounded bg-[#EFF6FF] text-[#0066CC] border border-[#DBEAFE]">
+          <span>左半区 · 能做（P2C 生产流）</span>
+          <span class="text-[#4B5563] font-normal ml-auto">规则前置 + 早期初筛</span>
+        </div>
+        <div class="col-span-2 flex items-center gap-1.5 px-2 py-0.5 rounded bg-[#ECFDF5] text-[#059669] border border-[#D1FAE5]">
+          <span>右半区 · 好用（验收与发布流）</span>
+          <span class="text-[#4B5563] font-normal ml-auto">深度精检 + 闭环守门</span>
+        </div>
+      </div>
+
+      <!-- 五阶段节点横向脑图主干 -->
+      <div class="grid grid-cols-5 gap-2 items-stretch">
+        <!-- ① 需求 -->
+        <div data-target="gate-pre" onmouseenter="focusGate('gate-pre')" onmouseleave="clearGate()" class="stage-node rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-2 flex flex-col justify-between">
+          <div class="flex items-center justify-between mb-1">
+            <span class="text-[9px] font-bold text-[#0066CC]">① 需求 PRD</span>
+            <span class="px-1.5 py-0.2 rounded bg-white border border-[#E2E8F0] text-[8px] text-[#4B5563]">定标</span>
+          </div>
+          <p class="text-[9.5px] font-semibold text-[#111827] leading-tight">对齐验收基准与规范边界</p>
+        </div>
+
+        <!-- ② 设计 -->
+        <div data-target="gate-pre" onmouseenter="focusGate('gate-pre')" onmouseleave="clearGate()" class="stage-node rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-2 flex flex-col justify-between">
+          <div class="flex items-center justify-between mb-1">
+            <span class="text-[9px] font-bold text-[#0066CC]">② 设计阶段</span>
+            <span class="px-1.5 py-0.2 rounded bg-white border border-[#E2E8F0] text-[8px] text-[#4B5563]">前置</span>
+          </div>
+          <p class="text-[9.5px] font-semibold text-[#111827] leading-tight">D2C 标注 / P2C 规则沉淀</p>
+        </div>
+
+        <!-- ③ 研发（卡点 A） -->
+        <div data-target="gate-a" onmouseenter="focusGate('gate-a')" onmouseleave="clearGate()" class="stage-node rounded-xl border border-[#93C5FD] bg-[#EFF6FF]/60 p-2 flex flex-col justify-between">
+          <div class="flex items-center justify-between mb-1">
+            <span class="text-[9px] font-bold text-[#0066CC]">③ 研发生成</span>
+            <span class="px-1.5 py-0.2 rounded bg-[#0066CC] text-white text-[8px] font-semibold">★ 卡点 A</span>
+          </div>
+          <p class="text-[9.5px] font-semibold text-[#111827] leading-tight">初稿初筛：组件规范 + PRD 对齐</p>
+        </div>
+
+        <!-- ④ 测试（卡点 B） -->
+        <div data-target="gate-b" onmouseenter="focusGate('gate-b')" onmouseleave="clearGate()" class="stage-node rounded-xl border border-[#6EE7B7] bg-[#ECFDF5]/60 p-2 flex flex-col justify-between">
+          <div class="flex items-center justify-between mb-1">
+            <span class="text-[9px] font-bold text-[#059669]">④ 测试评审</span>
+            <span class="px-1.5 py-0.2 rounded bg-[#059669] text-white text-[8px] font-semibold">★ 卡点 B</span>
+          </div>
+          <p class="text-[9.5px] font-semibold text-[#111827] leading-tight">深度精检：规范 + 舒适度 + 复检</p>
+        </div>
+
+        <!-- ⑤ 发布 -->
+        <div data-target="gate-post" onmouseenter="focusGate('gate-post')" onmouseleave="clearGate()" class="stage-node rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-2 flex flex-col justify-between">
+          <div class="flex items-center justify-between mb-1">
+            <span class="text-[9px] font-bold text-[#111827]">⑤ 发布上线</span>
+            <span class="px-1.5 py-0.2 rounded bg-white border border-[#E2E8F0] text-[8px] text-[#4B5563]">回流</span>
+          </div>
+          <p class="text-[9.5px] font-semibold text-[#111827] leading-tight">阻塞项清零 + 线上数据回流</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. 中部脑图展开区：双卡点详情 + UI 质检两大核心抓手 -->
+    <section class="grid grid-cols-12 gap-2.5 items-stretch mb-2.5 flex-1 min-h-0">
+
+      <!-- 左栏：卡点 A（研发阶段初筛） -->
+      <div id="gate-a" class="gate-card col-span-4 bento-card p-3 flex flex-col justify-between min-h-0">
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <span class="px-2 py-0.5 rounded bg-[#EFF6FF] border border-[#BFDBFE] text-[9.5px] font-bold text-[#0066CC]">卡点 A · 研发初稿阶段</span>
+            <span class="text-[8.5px] text-[#4B5563]">早发现 · 低返工</span>
+          </div>
+
+          <div class="space-y-1.5">
+            <div class="rounded-lg bg-[#F8FAFC] border border-[#E5E7EB] p-2">
+              <div class="flex items-center gap-1.5 mb-0.5">
+                <span class="w-1.5 h-1.5 rounded-full bg-[#059669]"></span>
+                <span class="text-[10px] font-bold text-[#111827]">UI 质检（偏结构与规范）</span>
+              </div>
+              <p class="text-[9px] text-[#4B5563] leading-snug">自动校验组件选型复用、属性状态完整度与 Token 绑定，拦住基础拼装错误。</p>
+            </div>
+
+            <div class="rounded-lg bg-[#F8FAFC] border border-[#E5E7EB] p-2">
+              <div class="flex items-center gap-1.5 mb-0.5">
+                <span class="w-1.5 h-1.5 rounded-full bg-[#0066CC]"></span>
+                <span class="text-[10px] font-bold text-[#111827]">AI 验收（偏意图与完整性）</span>
+              </div>
+              <p class="text-[9px] text-[#4B5563] leading-snug">对照 PRD 核对核心模块、文案与交互流转，防止 AI 生成或编码跑偏漏项。</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="pt-1.5 border-t border-[#E5E7EB] flex items-center justify-between text-[8.5px] text-[#4B5563]">
+          <span>不通过动作</span>
+          <span class="font-semibold text-[#0066CC]">生成侧即时修正回炉</span>
+        </div>
+      </div>
+
+      <!-- 中栏：卡点 B（测试提测阶段精检） -->
+      <div id="gate-b" class="gate-card col-span-4 bento-card p-3 flex flex-col justify-between min-h-0">
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <span class="px-2 py-0.5 rounded bg-[#ECFDF5] border border-[#A7F3D0] text-[9.5px] font-bold text-[#059669]">卡点 B · 测试提测阶段</span>
+            <span class="text-[8.5px] text-[#4B5563]">D2C / P2C 双路径</span>
+          </div>
+
+          <div class="space-y-1.5">
+            <div class="rounded-lg bg-[#F8FAFC] border border-[#E5E7EB] p-2">
+              <div class="flex items-center gap-1.5 mb-0.5">
+                <span class="w-1.5 h-1.5 rounded-full bg-[#059669]"></span>
+                <span class="text-[10px] font-bold text-[#111827]">UI 质检（组件规范 + 舒适度）</span>
+              </div>
+              <p class="text-[9px] text-[#4B5563] leading-snug">真实渲染态全量检查：确认联调未破坏组件规范，并评估版面舒适度与边界防裁切。</p>
+            </div>
+
+            <div class="rounded-lg bg-[#F8FAFC] border border-[#E5E7EB] p-2">
+              <div class="flex items-center gap-1.5 mb-0.5">
+                <span class="w-1.5 h-1.5 rounded-full bg-[#0066CC]"></span>
+                <span class="text-[10px] font-bold text-[#111827]">AI 验收（全量核验与复检闭环）</span>
+              </div>
+              <p class="text-[9px] text-[#4B5563] leading-snug">输出结构化问题清单与定位建议，研发修复后触发自动复检并确认关闭。</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="pt-1.5 border-t border-[#E5E7EB] flex items-center justify-between text-[8.5px] text-[#4B5563]">
+          <span>准出标准</span>
+          <span class="font-semibold text-[#059669]">阻塞项清零方可上线</span>
+        </div>
+      </div>
+
+      <!-- 右栏：UI 质检两大核心抓手拆解 -->
+      <div id="gate-pre" class="gate-card col-span-4 bento-card p-3 flex flex-col justify-between min-h-0">
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-[9.5px] font-bold text-[#111827]">UI 质检核心能力拆解</span>
+            <span class="text-[8.5px] text-[#4B5563]">硬规则 + 体验基线</span>
+          </div>
+
+          <div class="space-y-1.5">
+            <!-- 组件规范 -->
+            <div class="rounded-lg bg-[#F8FAFC] border border-[#E5E7EB] p-2">
+              <div class="flex items-center justify-between mb-1">
+                <span class="text-[10px] font-bold text-[#0066CC]">1. 组件规范（自动化主检）</span>
+              </div>
+              <div class="grid grid-cols-3 gap-1 text-center text-[8.5px] font-medium text-[#111827]">
+                <div class="bg-white border border-[#E2E8F0] rounded py-0.5 px-1 truncate">组件复用合规</div>
+                <div class="bg-white border border-[#E2E8F0] rounded py-0.5 px-1 truncate">状态变体完整</div>
+                <div class="bg-white border border-[#E2E8F0] rounded py-0.5 px-1 truncate">Token 一致性</div>
+              </div>
+            </div>
+
+            <!-- 舒适度衡量 -->
+            <div class="rounded-lg bg-[#F8FAFC] border border-[#E5E7EB] p-2">
+              <div class="flex items-center justify-between mb-1">
+                <span class="text-[10px] font-bold text-[#059669]">2. 舒适度衡量（体验基线）</span>
+              </div>
+              <div class="grid grid-cols-2 gap-1 text-[8.5px] font-medium text-[#111827]">
+                <div class="bg-white border border-[#E2E8F0] rounded py-0.5 px-1.5 truncate">• 留白与空间呼吸感</div>
+                <div class="bg-white border border-[#E2E8F0] rounded py-0.5 px-1.5 truncate">• 视觉秩序与对齐层级</div>
+                <div class="bg-white border border-[#E2E8F0] rounded py-0.5 px-1.5 truncate">• 图文密度与对比度</div>
+                <div class="bg-white border border-[#E2E8F0] rounded py-0.5 px-1.5 truncate">• 嵌入/多端防裁切溢出</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="pt-1.5 border-t border-[#E5E7EB] flex items-center justify-between text-[8.5px] text-[#4B5563]">
+          <span>执行方式</span>
+          <span class="font-semibold text-[#111827]">规则引擎初筛 + 人工把关</span>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- 4. 底部支撑栏：人机协同边界 + 发布回流闭环 -->
+    <footer id="gate-post" class="gate-card bento-card px-4 py-2 shrink-0">
+      <div class="grid grid-cols-12 gap-3 items-center text-[9px]">
+        <div class="col-span-5 flex items-center gap-2 border-r border-[#E5E7EB] pr-3">
+          <span class="px-1.5 py-0.5 rounded bg-[#0066CC] text-white font-semibold shrink-0">AI 负责</span>
+          <span class="text-[#4B5563] truncate">对照 PRD 批量初筛、定位规范偏差与缺漏、生成修复建议并复检</span>
+        </div>
+        <div class="col-span-4 flex items-center gap-2 border-r border-[#E5E7EB] pr-3">
+          <span class="px-1.5 py-0.5 rounded bg-[#111827] text-white font-semibold shrink-0">人工负责</span>
+          <span class="text-[#4B5563] truncate">制定规范与舒适度基线、复杂交互与审美裁决</span>
+        </div>
+        <div class="col-span-3 flex items-center justify-between">
+          <span class="text-[#4B5563]">发布后闭环</span>
+          <span class="font-semibold text-[#059669]">样本回流迭代规则库 ↺</span>
+        </div>
+      </div>
+    </footer>
+
+  </main>
+
+  <script>
+    function focusGate(id) {
+      document.querySelectorAll('.gate-card').forEach(card => {
+        card.classList.remove('highlighted');
+      });
+      const target = document.getElementById(id);
+      if (target) {
+        target.classList.add('highlighted');
+      }
+    }
+
+    function clearGate() {
+      document.querySelectorAll('.gate-card').forEach(card => {
+        card.classList.remove('highlighted');
+      });
+    }
+  </script>
+</body>
+</html>
