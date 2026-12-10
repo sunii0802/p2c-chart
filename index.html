@@ -37,7 +37,7 @@
       overflow: hidden;
     }
 
-    /* 纯净 16:9 铺满视口：无外层卡片框、无圆角外框、无多余边距 */
+    /* 纯净 16:9 铺满视口：无外层卡片框、无圆角外框 */
     .pure-slide-16x9 {
       width: 100vw;
       height: 100vh;
@@ -46,7 +46,7 @@
       background-color: var(--bg-canvas);
       display: flex;
       flex-direction: column;
-      justify-content: center;
+      justify-content: space-between;
       position: relative;
       overflow: hidden;
     }
@@ -129,10 +129,10 @@
 <body class="flex items-center justify-center bg-[#F5F5F7]">
 
   <!-- 纯净无外框 16:9 主画布 -->
-  <main id="presentationCanvas" class="pure-slide-16x9 px-8 py-6 lg:px-11 lg:py-7">
+  <main id="presentationCanvas" class="pure-slide-16x9 px-8 py-6 lg:px-10 lg:py-7">
 
-    <!-- 1. 顶部标题区（绿框：进一步加大与下方主卡片的间距） -->
-    <header class="shrink-0 mb-7 lg:mb-8">
+    <!-- 1. 顶部标题区：均匀呼吸间距 -->
+    <header class="shrink-0 mb-5 lg:mb-6">
       <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white border border-black/[0.06] text-[11px] font-medium text-[#0066CC] mb-2">
         <span class="w-1.5 h-1.5 rounded-full bg-[#0066CC]"></span>
         <span>P2C QUALITY ARCHITECTURE · 质量体系演进</span>
@@ -145,22 +145,22 @@
       </p>
     </header>
 
-    <!-- 2. 核心三段式演进区（黄框：底部外边距 mb-5 略微加大） -->
-    <section class="grid grid-cols-12 gap-3.5 items-stretch mb-5 flex-1 min-h-0">
+    <!-- 2. 核心三段式演进区：均匀垂直过渡 -->
+    <section class="grid grid-cols-12 gap-3.5 items-stretch mb-4 lg:mb-5 flex-1 min-h-0">
 
-      <!-- 【左侧卡片：现状痛点】（红框：适度减少内部上下空白） -->
-      <div class="col-span-3 bento-card p-3.5 lg:p-4 flex flex-col justify-between relative">
+      <!-- 【左侧卡片：现状痛点】 -->
+      <div class="col-span-3 bento-card p-4 lg:p-5 flex flex-col justify-between relative">
         <div>
-          <div class="flex items-center justify-between mb-2">
+          <div class="flex items-center justify-between mb-3">
             <span class="text-[11px] font-semibold uppercase tracking-wider text-[#86868B]">01 · 现状瓶颈</span>
             <span class="px-2.5 py-0.5 rounded-full text-[10px] font-medium bg-[#F5F5F7] text-[#6E6E73]">单点人工模式</span>
           </div>
 
-          <div class="rounded-2xl bg-[#F8F9FA] border border-black/[0.05] p-3 text-center">
-            <div class="w-6 h-6 rounded-full bg-white border border-black/[0.08] flex items-center justify-center mx-auto mb-1.5 text-xs font-bold text-[#1D1D1F]">
+          <div class="rounded-2xl bg-[#F8F9FA] border border-black/[0.05] p-3.5 text-center">
+            <div class="w-7 h-7 rounded-full bg-white border border-black/[0.08] flex items-center justify-center mx-auto mb-2 text-xs font-bold text-[#1D1D1F]">
               多
             </div>
-            <h3 class="text-[14px] font-bold text-[#1D1D1F] mb-1">生产入口增多</h3>
+            <h3 class="text-[15px] font-bold text-[#1D1D1F] mb-1.5">生产入口增多</h3>
             <div class="inline-flex items-center justify-center gap-1 text-[11px] font-medium text-[#0066CC] bg-[#0066CC]/[0.07] px-2.5 py-0.5 rounded-full">
               <span>产品</span>
               <span class="opacity-40">·</span>
@@ -173,24 +173,24 @@
             <p class="text-[11px] text-[#6E6E73] mt-1">共同参与设计生产</p>
           </div>
 
-          <div class="mt-2.5">
+          <div class="mt-3">
             <div class="text-[11px] font-medium text-[#86868B] mb-1.5">复杂度指数级上升引发：</div>
             <div class="grid grid-cols-3 gap-1.5">
-              <div class="py-1 px-1 rounded-lg bg-[#F5F5F7] text-center text-[11px] font-medium text-[#424245] border border-black/[0.03] whitespace-nowrap">
+              <div class="py-1.5 px-1 rounded-lg bg-[#F5F5F7] text-center text-[11px] font-medium text-[#424245] border border-black/[0.03] whitespace-nowrap">
                 质量波动
               </div>
-              <div class="py-1 px-1 rounded-lg bg-[#F5F5F7] text-center text-[11px] font-medium text-[#424245] border border-black/[0.03] whitespace-nowrap">
+              <div class="py-1.5 px-1 rounded-lg bg-[#F5F5F7] text-center text-[11px] font-medium text-[#424245] border border-black/[0.03] whitespace-nowrap">
                 沟通增加
               </div>
-              <div class="py-1 px-1 rounded-lg bg-[#F5F5F7] text-center text-[11px] font-medium text-[#424245] border border-black/[0.03] whitespace-nowrap">
+              <div class="py-1.5 px-1 rounded-lg bg-[#F5F5F7] text-center text-[11px] font-medium text-[#424245] border border-black/[0.03] whitespace-nowrap">
                 返工增加
               </div>
             </div>
           </div>
         </div>
 
-        <div class="mt-2 pt-2 border-t border-black/[0.05]">
-          <div class="flex items-center justify-center gap-1.5 py-1.5 px-2.5 rounded-xl bg-[#FFFBEB] border border-[#F59E0B]/20 text-[#B45309]">
+        <div class="mt-3 pt-2.5 border-t border-black/[0.05]">
+          <div class="flex items-center justify-center gap-1.5 py-2 px-2.5 rounded-xl bg-[#FFFBEB] border border-[#F59E0B]/20 text-[#B45309]">
             <svg class="w-3.5 h-3.5 shrink-0 text-[#D97706]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
             </svg>
@@ -212,16 +212,16 @@
         </div>
       </div>
 
-      <!-- 【中间核心卡片：体系化质量保障闭环】（红框：适度减少上下留白） -->
-      <div class="col-span-4 bento-card p-3.5 lg:p-4 flex flex-col justify-between relative overflow-hidden">
-        <div class="flex items-center justify-between mb-0.5 z-10 gap-2">
+      <!-- 【中间核心卡片：体系化质量保障闭环】 -->
+      <div class="col-span-4 bento-card p-4 lg:p-5 flex flex-col justify-between relative overflow-hidden">
+        <div class="flex items-center justify-between mb-1 z-10 gap-2">
           <span class="text-[11px] font-semibold uppercase tracking-wider text-[#0066CC] shrink-0">02 · 核心引擎</span>
           <span id="activeStepLabel" class="px-2.5 py-0.5 rounded-full text-[10px] font-medium bg-[#0066CC]/[0.08] text-[#0066CC] transition-all truncate">
             全链路自动化闭环
           </span>
         </div>
 
-        <div class="relative w-full aspect-square max-w-[304px] mx-auto my-auto flex items-center justify-center select-none">
+        <div class="relative w-full aspect-square max-w-[292px] mx-auto my-auto flex items-center justify-center select-none">
           <svg class="absolute inset-0 w-full h-full" viewBox="0 0 360 360" fill="none">
             <circle cx="180" cy="180" r="150" stroke="#0066CC" stroke-opacity="0.06" stroke-width="1"/>
             <circle cx="180" cy="180" r="122" stroke="#0066CC" stroke-opacity="0.16" stroke-width="1.5"/>
@@ -291,7 +291,7 @@
           </div>
         </div>
 
-        <div class="text-center text-[10px] text-[#86868B] mt-0.5">
+        <div class="text-center text-[10px] text-[#86868B] mt-1">
           五步标准闭环驱动质量内建与持续自进化
         </div>
       </div>
@@ -309,14 +309,14 @@
         </div>
       </div>
 
-      <!-- 【右侧卡片：目标产出 — 形成三类组织价值】（红框：适度减少上下空白） -->
-      <div class="col-span-3 bento-card p-3.5 lg:p-4 flex flex-col justify-between">
-        <div class="flex items-center justify-between mb-2">
+      <!-- 【右侧卡片：目标产出 — 形成三类组织价值】 -->
+      <div class="col-span-3 bento-card p-4 lg:p-5 flex flex-col justify-between">
+        <div class="flex items-center justify-between mb-2.5">
           <span class="text-[11px] font-semibold uppercase tracking-wider text-[#86868B]">03 · 价值产出</span>
           <span class="text-[11px] font-bold text-[#1D1D1F]">形成三类组织价值</span>
         </div>
 
-        <div class="flex flex-col gap-2 my-auto">
+        <div class="flex flex-col gap-2.5 my-auto">
           <div class="bento-subcard p-2.5 flex items-center gap-3">
             <div class="w-8 h-8 rounded-lg bg-[#10B981]/10 text-[#059669] border border-[#10B981]/20 flex items-center justify-center text-sm font-bold shrink-0">
               稳
@@ -348,7 +348,7 @@
           </div>
         </div>
 
-        <div class="mt-2 pt-2 border-t border-black/[0.05] flex items-center justify-between text-[10px] text-[#86868B]">
+        <div class="mt-2.5 pt-2.5 border-t border-black/[0.05] flex items-center justify-between text-[10px] text-[#86868B]">
           <span>组织级能力资产化</span>
           <span class="font-medium text-[#0066CC]">规模化可复制 →</span>
         </div>
