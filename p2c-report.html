@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>P2C 规模化：体系化质量保障闭环架构</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+    :root {
+      --bg-canvas: #F5F5F7;
+      --card-surface: #FFFFFF;
+      --text-primary: #1D1D1F;
+      --text-secondary: #6E6E73;
+      --text-tertiary: #86868B;
+      --accent-blue: #0066CC;
+      --accent-blue-light: #E8F2FF;
+      --accent-emerald: #10B981;
+      --accent-amber: #D97706;
+      --border-subtle: rgba(0, 0, 0, 0.06);
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Inter", sans-serif;
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      overflow-x: hidden;
+    }
+
+    /* Apple Bento 卡片质感 */
+    .bento-card {
+      background: var(--card-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: 24px;
+      box-shadow: 0 4px 24px -2px rgba(0, 0, 0, 0.03), 0 1px 3px rgba(0, 0, 0, 0.02);
+      transition: all 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .bento-card:hover {
+      box-shadow: 0 12px 32px -4px rgba(0, 0, 0, 0.06), 0 2px 6px rgba(0, 0, 0, 0.03);
+    }
+
+    .bento-subcard {
+      background: #FAFAFC;
+      border: 1px solid rgba(0, 0, 0, 0.04);
+      border-radius: 18px;
+      transition: all 0.25s ease;
+    }
+
+    .bento-subcard:hover {
+      background: #FFFFFF;
+      border-color: rgba(0, 102, 204, 0.2);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(0, 102, 204, 0.06);
+    }
+
+    /* 轨道动画与流光 */
+    @keyframes spinSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes pulseRing {
+      0% { transform: scale(0.95); opacity: 0.75; }
+      50% { transform: scale(1.15); opacity: 0.2; }
+      100% { transform: scale(0.95); opacity: 0.75; }
+    }
+
+    @keyframes dashFlow {
+      to { stroke-dashoffset: -24; }
+    }
+
+    .orbit-track-animated {
+      animation: spinSlow 48s linear infinite;
+      transform-origin: center;
+    }
+
+    .flow-arrow-line {
+      stroke-dasharray: 6 6;
+      animation: dashFlow 1.5s linear infinite;
+    }
+
+    .status-pulse {
+      animation: pulseRing 2.4s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+    }
+
+    /* 闭环节点交互 */
+    .loop-node {
+      transition: all 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+      cursor: pointer;
+    }
+
+    .loop-node:hover, .loop-node.active {
+      transform: translate(-50%, -50%) scale(1.06);
+      border-color: #0066CC;
+      box-shadow: 0 10px 25px -4px rgba(0, 102, 204, 0.18);
+      z-index: 30;
+    }
+
+    .loop-node:hover .node-badge, .loop-node.active .node-badge {
+      background-color: #0066CC;
+      color: #FFFFFF;
+    }
+
+    /* 纯净截图模式隐藏控制栏 */
+    body.clean-mode .control-bar {
+      opacity: 0;
+      pointer-events: none;
+    }
+    
+    body.clean-mode .canvas-wrapper {
+      padding-top: 1.5rem;
+      padding-bottom: 1.5rem;
+    }
+
+    /* 自定义滚动条隐藏 */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(0,0,0,0.12);
+      border-radius: 999px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-center p-4 md:p-8 transition-all duration-300">
+
+  <!-- 顶部轻量化控制栏（飞书汇报辅助工具，一键隐藏便于截图） -->
+  <div class="control-bar w-full max-w-[1380px] flex flex-wrap items-center justify-between gap-3 mb-4 px-2 transition-opacity duration-300">
+    <div class="flex items-center gap-2 text-xs text-[#6E6E73]">
+      <span class="inline-block w-2 h-2 rounded-full bg-[#0066CC]"></span>
+      <span>飞书文档汇报视图 · 悬停闭环节点可查看路径高亮</span>
+    </div>
+    <div class="flex items-center gap-2">
+      <button id="toggleAutoPlayBtn" onclick="toggleCycleDemo()" class="px-3.5 py-1.5 rounded-full text-xs font-medium bg-white text-[#1D1D1F] border border-black/10 hover:bg-black/5 transition flex items-center gap-1.5 shadow-sm">
+        <span id="playDot" class="w-1.5 h-1.5 rounded-full bg-[#10B981]"></span>
+        <span id="playText">自动推演：开</span>
+      </button>
+      <button id="cleanModeBtn" onclick="toggleCleanMode()" class="px-3.5 py-1.5 rounded-full text-xs font-medium bg-[#1D1D1F] text-white hover:bg-[#333336] transition flex items-center gap-1.5 shadow-sm">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"></path></svg>
+        <span>纯净截图模式 (按 ESC 退出)</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- 16:9 汇报主画布容器 -->
+  <main id="presentationCanvas" class="canvas-wrapper w-full max-w-[1380px] bg-[#F5F5F7] rounded-[32px] p-6 sm:p-8 lg:p-10 border border-black/[0.05] shadow-[0_20px_60px_-15px_rgba(0,0,0,0.05)] relative">
+    
+    <!-- 1. 顶部标题区 -->
+    <header class="mb-7 lg:mb-8 flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+      <div>
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white border border-black/[0.06] text-[12px] font-medium text-[#0066CC] mb-3 shadow-2xs">
+          <span class="w-1.5 h-1.5 rounded-full bg-[#0066CC]"></span>
+          <span>P2C QUALITY ARCHITECTURE · 质量体系演进</span>
+        </div>
+        <h1 class="text-2xl sm:text-3xl lg:text-[34px] font-bold tracking-tight text-[#1D1D1F] leading-tight">
+          P2C 规模化，需要从<span class="text-[#6E6E73] font-semibold">“人工兜底”</span>升级为<span class="text-[#0066CC]">“体系化闭环”</span>
+        </h1>
+        <p class="mt-2 text-sm sm:text-base text-[#6E6E73] font-normal tracking-normal">
+          把质量能力嵌入生产全过程，让规则可复用、过程可度量、结果可治理
+        </p>
+      </div>
+    </header>
+
+    <!-- 2. 核心三段式演进区 (Apple Bento Grid) -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-4 items-stretch mb-5 lg:mb-6">
+      
+      <!-- 【左侧卡片：现状痛点】占 3.5 列 -> 使用 lg:col-span-3 配合连接动线 -->
+      <div class="lg:col-span-3 bento-card p-6 flex flex-col justify-between relative">
+        <div>
+          <div class="flex items-center justify-between mb-5">
+            <span class="text-xs font-semibold uppercase tracking-wider text-[#86868B]">01 · 现状瓶颈</span>
+            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-[#F5F5F7] text-[#6E6E73]">单点人工模式</span>
+          </div>
+
+          <!-- 核心模块：多入口生产 -->
+          <div class="rounded-2xl bg-[#F8F9FA] border border-black/[0.05] p-5 text-center relative overflow-hidden">
+            <div class="w-9 h-9 rounded-full bg-white border border-black/[0.08] shadow-xs flex items-center justify-center mx-auto mb-3 text-sm font-bold text-[#1D1D1F]">
+              多
+            </div>
+            <h3 class="text-[17px] font-bold text-[#1D1D1F] mb-2">生产入口增多</h3>
+            <div class="inline-flex items-center justify-center flex-wrap gap-1.5 text-xs font-medium text-[#0066CC] bg-[#0066CC]/[0.07] px-3 py-1 rounded-full mb-2">
+              <span>产品</span>
+              <span class="opacity-40">·</span>
+              <span>设计</span>
+              <span class="opacity-40">·</span>
+              <span>研发</span>
+              <span class="opacity-40">·</span>
+              <span>AI</span>
+            </div>
+            <p class="text-xs text-[#6E6E73] mt-1">共同参与设计生产</p>
+          </div>
+
+          <!-- 痛点胶囊标签 -->
+          <div class="mt-5">
+            <div class="text-[11px] font-medium text-[#86868B] mb-2.5 px-1">复杂度指数级上升引发：</div>
+            <div class="grid grid-cols-3 gap-2">
+              <div class="py-2 px-1.5 rounded-xl bg-[#F5F5F7] text-center text-xs font-medium text-[#424245] border border-black/[0.03]">
+                质量波动
+              </div>
+              <div class="py-2 px-1.5 rounded-xl bg-[#F5F5F7] text-center text-xs font-medium text-[#424245] border border-black/[0.03]">
+                沟通增加
+              </div>
+              <div class="py-2 px-1.5 rounded-xl bg-[#F5F5F7] text-center text-xs font-medium text-[#424245] border border-black/[0.03]">
+                返工增加
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 底部克制警示结论 -->
+        <div class="mt-6 pt-4 border-t border-black/[0.05]">
+          <div class="flex items-center justify-center gap-2 py-2.5 px-3 rounded-xl bg-[#FFFBEB] border border-[#F59E0B]/20 text-[#B45309]">
+            <svg class="w-4 h-4 shrink-0 text-[#D97706]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
+            </svg>
+            <span class="text-xs font-semibold tracking-tight">人工逐页检查无法规模化</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 【连接动线 1】升级为 -->
+      <div class="lg:col-span-1 flex flex-row lg:flex-col items-center justify-center py-2 lg:py-0">
+        <div class="flex lg:flex-col items-center gap-1.5">
+          <span class="px-2.5 py-1 rounded-full bg-white border border-[#0066CC]/20 text-[11px] font-semibold text-[#0066CC] shadow-2xs whitespace-nowrap">
+            升级为
+          </span>
+          <!-- 桌面端横向科技感箭头 -->
+          <svg class="hidden lg:block w-12 h-6 text-[#0066CC]" viewBox="0 0 48 24" fill="none">
+            <line x1="2" y1="12" x2="38" y2="12" stroke="url(#gradArrow1)" stroke-width="2" class="flow-arrow-line"/>
+            <path d="M36 7L43 12L36 17" stroke="#0066CC" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            <defs>
+              <linearGradient id="gradArrow1" x1="0" y1="12" x2="44" y2="12" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#86868B" stop-opacity="0.3"/>
+                <stop offset="1" stop-color="#0066CC"/>
+              </linearGradient>
+            </defs>
+          </svg>
+          <!-- 移动端纵向箭头 -->
+          <svg class="block lg:hidden w-6 h-8 text-[#0066CC]" viewBox="0 0 24 32" fill="none">
+            <line x1="12" y1="2" x2="12" y2="24" stroke="#0066CC" stroke-width="2" stroke-dasharray="4 4"/>
+            <path d="M7 21L12 27L17 21" stroke="#0066CC" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+      </div>
+
+      <!-- 【中间核心卡片：体系化质量保障闭环】占 4 列 -->
+      <div class="lg:col-span-4 bento-card p-6 flex flex-col justify-between relative overflow-hidden">
+        <div class="flex items-center justify-between mb-2 z-10">
+          <span class="text-xs font-semibold uppercase tracking-wider text-[#0066CC]">02 · 核心引擎</span>
+          <span id="activeStepLabel" class="px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-[#0066CC]/[0.08] text-[#0066CC] transition-all">
+            全链路自动化闭环
+          </span>
+        </div>
+
+        <!-- 中心轨道交互容器 -->
+        <div class="relative w-full aspect-square max-w-[360px] mx-auto my-auto flex items-center justify-center select-none">
+          
+          <!-- 背景SVG轨道与顺时针方向箭头 -->
+          <svg class="absolute inset-0 w-full h-full" viewBox="0 0 360 360" fill="none">
+            <!-- 外层极淡装饰环 -->
+            <circle cx="180" cy="180" r="154" stroke="#0066CC" stroke-opacity="0.06" stroke-width="1"/>
+            <!-- 主闭环轨道 -->
+            <circle cx="180" cy="180" r="126" stroke="#0066CC" stroke-opacity="0.18" stroke-width="2"/>
+            <!-- 动态流光虚线环 -->
+            <circle cx="180" cy="180" r="126" stroke="#0066CC" stroke-opacity="0.55" stroke-width="2" stroke-dasharray="10 14" class="orbit-track-animated"/>
+            
+            <!-- 顺时针方向指示小箭头 (位于五节点之间的圆弧上) -->
+            <!-- 顶部 0度 (规则嵌入 -> 产出检测) -->
+            <path d="M177 50 L184 54 L177 58" stroke="#0066CC" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <!-- 右侧 72度 (产出检测 -> 问题修复) -->
+            <g transform="rotate(72 180 180)">
+              <path d="M177 50 L184 54 L177 58" stroke="#0066CC" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            </g>
+            <!-- 右下 144度 (问题修复 -> 结果复检) -->
+            <g transform="rotate(144 180 180)">
+              <path d="M177 50 L184 54 L177 58" stroke="#0066CC" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            </g>
+            <!-- 左下 216度 (结果复检 -> 数据回流) -->
+            <g transform="rotate(216 180 180)">
+              <path d="M177 50 L184 54 L177 58" stroke="#0066CC" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            </g>
+            <!-- 左上 288度 (数据回流 -> 规则嵌入) -->
+            <g transform="rotate(288 180 180)">
+              <path d="M177 50 L184 54 L177 58" stroke="#0066CC" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            </g>
+          </svg>
+
+          <!-- 中心核心蓝核 -->
+          <div class="w-[154px] h-[154px] sm:w-[164px] sm:h-[164px] rounded-full bg-gradient-to-b from-[#0071E3] to-[#0058B9] text-white flex flex-col items-center justify-center text-center p-4 shadow-[0_14px_34px_rgba(0,102,204,0.32)] ring-8 ring-[#0066CC]/[0.07] z-10 relative">
+            <span class="text-[11px] font-medium tracking-wider text-white/80 mb-1">体系化质量保障</span>
+            <div class="text-[15px] sm:text-[16px] font-bold leading-snug tracking-tight">
+              可复用 · 可度量<br>可治理的闭环
+            </div>
+          </div>
+
+          <!-- 节点 1：规则嵌入（生产前）- 左上 (角度 -126deg / 234deg) -->
+          <div data-step="0" onmouseenter="highlightStep(0)" class="loop-node absolute top-[21%] left-[21%] -translate-x-1/2 -translate-y-1/2 bg-white border border-black/[0.08] rounded-2xl px-3 py-2 shadow-sm text-center min-w-[92px] z-20">
+            <div class="flex items-center justify-center gap-1 mb-0.5">
+              <span class="node-badge w-4 h-4 rounded-full bg-[#0066CC]/10 text-[#0066CC] text-[10px] font-bold flex items-center justify-center transition-colors">1</span>
+              <span class="text-xs font-bold text-[#1D1D1F]">规则嵌入</span>
+            </div>
+            <div class="text-[10px] font-medium text-[#6E6E73]">生产前</div>
+          </div>
+
+          <!-- 节点 2：产出检测（生产后）- 右上 (角度 -54deg / 306deg) -->
+          <div data-step="1" onmouseenter="highlightStep(1)" class="loop-node absolute top-[21%] left-[79%] -translate-x-1/2 -translate-y-1/2 bg-white border border-black/[0.08] rounded-2xl px-3 py-2 shadow-sm text-center min-w-[92px] z-20">
+            <div class="flex items-center justify-center gap-1 mb-0.5">
+              <span class="node-badge w-4 h-4 rounded-full bg-[#0066CC]/10 text-[#0066CC] text-[10px] font-bold flex items-center justify-center transition-colors">2</span>
+              <span class="text-xs font-bold text-[#1D1D1F]">产出检测</span>
+            </div>
+            <div class="text-[10px] font-medium text-[#6E6E73]">生产后</div>
+          </div>
+
+          <!-- 节点 3：问题修复（转为行动）- 右下 (角度 18deg) -->
+          <div data-step="2" onmouseenter="highlightStep(2)" class="loop-node absolute top-[61%] left-[86%] -translate-x-1/2 -translate-y-1/2 bg-white border border-black/[0.08] rounded-2xl px-3 py-2 shadow-sm text-center min-w-[92px] z-20">
+            <div class="flex items-center justify-center gap-1 mb-0.5">
+              <span class="node-badge w-4 h-4 rounded-full bg-[#0066CC]/10 text-[#0066CC] text-[10px] font-bold flex items-center justify-center transition-colors">3</span>
+              <span class="text-xs font-bold text-[#1D1D1F]">问题修复</span>
+            </div>
+            <div class="text-[10px] font-medium text-[#6E6E73]">转为行动</div>
+          </div>
+
+          <!-- 节点 4：结果复检（确认关闭）- 正下 (角度 90deg) -->
+          <div data-step="3" onmouseenter="highlightStep(3)" class="loop-node absolute top-[86%] left-[50%] -translate-x-1/2 -translate-y-1/2 bg-white border border-black/[0.08] rounded-2xl px-3 py-2 shadow-sm text-center min-w-[92px] z-20">
+            <div class="flex items-center justify-center gap-1 mb-0.5">
+              <span class="node-badge w-4 h-4 rounded-full bg-[#0066CC]/10 text-[#0066CC] text-[10px] font-bold flex items-center justify-center transition-colors">4</span>
+              <span class="text-xs font-bold text-[#1D1D1F]">结果复检</span>
+            </div>
+            <div class="text-[10px] font-medium text-[#6E6E73]">确认关闭</div>
+          </div>
+
+          <!-- 节点 5：数据回流（持续迭代）- 左下 (角度 162deg) -->
+          <div data-step="4" onmouseenter="highlightStep(4)" class="loop-node absolute top-[61%] left-[14%] -translate-x-1/2 -translate-y-1/2 bg-white border border-black/[0.08] rounded-2xl px-3 py-2 shadow-sm text-center min-w-[92px] z-20">
+            <div class="flex items-center justify-center gap-1 mb-0.5">
+              <span class="node-badge w-4 h-4 rounded-full bg-[#0066CC]/10 text-[#0066CC] text-[10px] font-bold flex items-center justify-center transition-colors">5</span>
+              <span class="text-xs font-bold text-[#1D1D1F]">数据回流</span>
+            </div>
+            <div class="text-[10px] font-medium text-[#6E6E73]">持续迭代</div>
+          </div>
+
+        </div>
+
+        <!-- 底部说明微文案 -->
+        <div class="text-center text-[11px] text-[#86868B] mt-1">
+          五步标准闭环驱动质量内建与持续自进化
+        </div>
+      </div>
+
+      <!-- 【连接动线 2】输出价值 -->
+      <div class="lg:col-span-1 flex flex-row lg:flex-col items-center justify-center py-2 lg:py-0">
+        <div class="flex lg:flex-col items-center gap-1.5">
+          <span class="px-2.5 py-1 rounded-full bg-white border border-black/[0.08] text-[11px] font-semibold text-[#1D1D1F] shadow-2xs whitespace-nowrap">
+            价值输出
+          </span>
+          <!-- 桌面端横向箭头 -->
+          <svg class="hidden lg:block w-12 h-6 text-[#0066CC]" viewBox="0 0 48 24" fill="none">
+            <line x1="2" y1="12" x2="38" y2="12" stroke="url(#gradArrow2)" stroke-width="2" class="flow-arrow-line"/>
+            <path d="M36 7L43 12L36 17" stroke="#0066CC" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            <defs>
+              <linearGradient id="gradArrow2" x1="0" y1="12" x2="44" y2="12" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#0066CC"/>
+                <stop offset="1" stop-color="#1D1D1F"/>
+              </linearGradient>
+            </defs>
+          </svg>
+          <!-- 移动端纵向箭头 -->
+          <svg class="block lg:hidden w-6 h-8 text-[#0066CC]" viewBox="0 0 24 32" fill="none">
+            <line x1="12" y1="2" x2="12" y2="24" stroke="#0066CC" stroke-width="2" stroke-dasharray="4 4"/>
+            <path d="M7 21L12 27L17 21" stroke="#0066CC" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+      </div>
+
+      <!-- 【右侧卡片：目标产出 — 形成三类组织价值】占 3 列 -->
+      <div class="lg:col-span-3 bento-card p-6 flex flex-col justify-between">
+        <div class="flex items-center justify-between mb-4">
+          <span class="text-xs font-semibold uppercase tracking-wider text-[#86868B]">03 · 价值产出</span>
+          <span class="text-xs font-bold text-[#1D1D1F]">形成三类组织价值</span>
+        </div>
+
+        <div class="flex flex-col gap-3.5 my-auto">
+          <!-- 子卡片 1：稳 -->
+          <div class="bento-subcard p-4 flex items-center gap-3.5">
+            <div class="w-10 h-10 rounded-xl bg-[#10B981]/10 text-[#059669] border border-[#10B981]/20 flex items-center justify-center text-base font-bold shrink-0">
+              稳
+            </div>
+            <div>
+              <h4 class="text-[15px] font-bold text-[#1D1D1F] leading-snug">稳定质量</h4>
+              <p class="text-xs text-[#6E6E73] mt-0.5 leading-relaxed">有稿、无稿都有明确质量底线</p>
+            </div>
+          </div>
+
+          <!-- 子卡片 2：效 -->
+          <div class="bento-subcard p-4 flex items-center gap-3.5">
+            <div class="w-10 h-10 rounded-xl bg-[#0066CC]/10 text-[#0066CC] border border-[#0066CC]/20 flex items-center justify-center text-base font-bold shrink-0">
+              效
+            </div>
+            <div>
+              <h4 class="text-[15px] font-bold text-[#1D1D1F] leading-snug">提升效率</h4>
+              <p class="text-xs text-[#6E6E73] mt-0.5 leading-relaxed">前置赋能 + 自动质检减少返工</p>
+            </div>
+          </div>
+
+          <!-- 子卡片 3：沉 -->
+          <div class="bento-subcard p-4 flex items-center gap-3.5">
+            <div class="w-10 h-10 rounded-xl bg-[#1D1D1F]/[0.06] text-[#1D1D1F] border border-black/[0.08] flex items-center justify-center text-base font-bold shrink-0">
+              沉
+            </div>
+            <div>
+              <h4 class="text-[15px] font-bold text-[#1D1D1F] leading-snug">沉淀能力</h4>
+              <p class="text-xs text-[#6E6E73] mt-0.5 leading-relaxed">规则、问题、修复结果持续回流</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-4 pt-3 border-t border-black/[0.05] flex items-center justify-between text-[11px] text-[#86868B]">
+          <span>组织级能力资产化</span>
+          <span class="font-medium text-[#0066CC]">规模化可复制 →</span>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- 3. 底部演进路线图区（横跨全宽的独立 Bento 卡片） -->
+    <footer class="bento-card p-6 lg:px-8 lg:py-6">
+      <div class="flex flex-col lg:flex-row lg:items-center gap-6 lg:gap-10">
+        
+        <!-- 左侧标题徽章 -->
+        <div class="shrink-0 flex items-center lg:flex-col lg:items-start justify-between gap-2 lg:w-36 lg:border-r lg:border-black/[0.06] lg:pr-6">
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-[#1D1D1F] text-white text-xs font-semibold tracking-wide">
+            当前成熟度
+          </span>
+          <span class="text-[11px] text-[#86868B]">分阶段演进路线图</span>
+        </div>
+
+        <!-- 右侧三阶段水平时间轴 -->
+        <div class="flex-1 grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-4 relative">
+          
+          <!-- 桌面端贯穿连接线背景 -->
+          <div class="hidden md:block absolute top-[26px] left-[16%] right-[16%] h-[2px] bg-[#E5E5EA] z-0">
+            <!-- 已完成到进行中的渐变进度条 -->
+            <div class="h-full w-1/2 bg-gradient-to-r from-[#10B981] to-[#0066CC]"></div>
+          </div>
+
+          <!-- 阶段一：已形成 -->
+          <div class="relative z-10 flex flex-col items-center text-center group">
+            <div class="text-xs font-bold text-[#059669] mb-2 tracking-wide">已形成</div>
+            <!-- 节点圆点 -->
+            <div class="w-5 h-5 rounded-full bg-white border-[4px] border-[#10B981] shadow-xs mb-3 transition-transform group-hover:scale-110"></div>
+            <div class="bg-[#F8F9FA] group-hover:bg-white border border-black/[0.04] rounded-xl px-4 py-2.5 w-full transition-colors">
+              <p class="text-[13px] font-semibold text-[#1D1D1F]">体系框架 · 双路径质量模型</p>
+            </div>
+          </div>
+
+          <!-- 阶段二：验证中（当前核心聚焦，带呼吸灯） -->
+          <div class="relative z-10 flex flex-col items-center text-center group">
+            <div class="inline-flex items-center gap-1.5 text-xs font-bold text-[#0066CC] mb-2 tracking-wide">
+              <span>验证中</span>
+              <span class="px-1.5 py-0.2 rounded bg-[#0066CC]/10 text-[10px] font-semibold">NOW</span>
+            </div>
+            <!-- 呼吸发光节点 -->
+            <div class="relative flex items-center justify-center mb-3">
+              <span class="absolute w-7 h-7 rounded-full bg-[#0066CC]/30 status-pulse"></span>
+              <div class="w-5 h-5 rounded-full bg-[#0066CC] border-[3px] border-white shadow-sm relative z-10"></div>
+            </div>
+            <div class="bg-[#0066CC]/[0.04] group-hover:bg-[#0066CC]/[0.07] border border-[#0066CC]/20 rounded-xl px-4 py-2.5 w-full transition-colors">
+              <p class="text-[13px] font-semibold text-[#0066CC]">规则资产 · 前置赋能 · 后置质检 · 平台接入</p>
+            </div>
+          </div>
+
+          <!-- 阶段三：规划态 -->
+          <div class="relative z-10 flex flex-col items-center text-center group">
+            <div class="text-xs font-bold text-[#86868B] mb-2 tracking-wide">规划态</div>
+            <!-- 节点圆点 -->
+            <div class="w-5 h-5 rounded-full bg-white border-[3px] border-[#AEAEB2] mb-3 transition-transform group-hover:scale-110"></div>
+            <div class="bg-[#F8F9FA] group-hover:bg-white border border-black/[0.04] rounded-xl px-4 py-2.5 w-full transition-colors">
+              <p class="text-[13px] font-medium text-[#6E6E73]">AI 自修复 · 质量数据治理</p>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </footer>
+
+  </main>
+
+  <script>
+    // 五步闭环交互推演逻辑
+    const stepDescriptions = [
+      "Step 1：生产前将质量规范转化为可执行规则",
+      "Step 2：生产后自动拦截并识别质量风险",
+      "Step 3：问题精准分发责任人并转为修复行动",
+      "Step 4：修复完成后自动化复检并确认关闭",
+      "Step 5：全量质量数据回流驱动规则持续迭代"
+    ];
+
+    let currentStep = 0;
+    let autoPlay = true;
+    let cycleTimer = null;
+
+    const nodes = document.querySelectorAll('.loop-node');
+    const stepLabel = document.getElementById('activeStepLabel');
+
+    function highlightStep(index) {
+      currentStep = index;
+      nodes.forEach((node, idx) => {
+        if (idx === index) {
+          node.classList.add('active');
+        } else {
+          node.classList.remove('active');
+        }
+      });
+      if (stepLabel && stepDescriptions[index]) {
+        stepLabel.textContent = stepDescriptions[index];
+      }
+    }
+
+    function startAutoCycle() {
+      if (cycleTimer) clearInterval(cycleTimer);
+      highlightStep(currentStep);
+      cycleTimer = setInterval(() => {
+        if (autoPlay) {
+          currentStep = (currentStep + 1) % nodes.length;
+          highlightStep(currentStep);
+        }
+      }, 2600);
+    }
+
+    function toggleCycleDemo() {
+      autoPlay = !autoPlay;
+      const playText = document.getElementById('playText');
+      const playDot = document.getElementById('playDot');
+      if (autoPlay) {
+        playText.textContent = '自动推演：开';
+        playDot.classList.remove('bg-[#86868B]');
+        playDot.classList.add('bg-[#10B981]');
+      } else {
+        playText.textContent = '自动推演：关';
+        playDot.classList.remove('bg-[#10B981]');
+        playDot.classList.add('bg-[#86868B]');
+      }
+    }
+
+    // 纯净截图模式（方便直接截图插入飞书文档）
+    function toggleCleanMode() {
+      document.body.classList.toggle('clean-mode');
+    }
+
+    // 支持 ESC 键退出纯净模式
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && document.body.classList.contains('clean-mode')) {
+        document.body.classList.remove('clean-mode');
+      }
+    });
+
+    // 鼠标悬停节点时暂停自动轮播，离开后恢复
+    nodes.forEach(node => {
+      node.addEventListener('mouseenter', () => {
+        if (cycleTimer) clearInterval(cycleTimer);
+      });
+      node.addEventListener('mouseleave', () => {
+        if (autoPlay) startAutoCycle();
+      });
+    });
+
+    // 初始化启动
+    window.addEventListener('DOMContentLoaded', () => {
+      startAutoCycle();
+    });
+  </script>
+</body>
+</html>
